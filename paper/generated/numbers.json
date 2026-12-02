@@ -118,7 +118,7 @@
     "b_exact_rows": 240
   },
   "tests": {
-    "n_tests": 17,
+    "n_tests": 18,
     "ok": true
   },
   "determinism": {

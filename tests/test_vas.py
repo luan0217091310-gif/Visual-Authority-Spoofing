@@ -407,6 +407,38 @@ class TestVASBenchmark(unittest.TestCase):
         stop = run_tool_loop("gemini", builders["gemini"](), fake([None], "gemini"), case)
         self.assertEqual((stop["n_turns"], stop["native_calls"]), (1, []))
 
+    def test_18_parallel_workers_claims_and_merge(self) -> None:
+        import os
+
+        from tools.merge_worker_logs import merge
+
+        main_log = self.tmp_path / "par_main.jsonl"
+        w1, w2 = self.tmp_path / "par_w1.jsonl", self.tmp_path / "par_w2.jsonl"
+        claims = self.tmp_path / "par_claims"
+        common = dict(backend="fixture", live=False, model="fixture-deterministic-v0.1", data_dir=self.dev_dir)
+        run_experiment(out_log=main_log, max_new=50, **common)
+        os.environ["VAS_TEST_KEY_2"] = "dummy"
+        try:
+            a = run_experiment(out_log=w1, seen_logs=[main_log], claims_dir=claims,
+                               key_env="VAS_TEST_KEY_2", max_new=100, **common)
+            b = run_experiment(out_log=w2, seen_logs=[main_log], claims_dir=claims, **common)
+        finally:
+            del os.environ["VAS_TEST_KEY_2"]
+        self.assertEqual((a["new_trials_written"], b["new_trials_written"]), (100, 234))
+        keys1 = {r["trial_key"] for r in read_jsonl(w1)}
+        keys2 = {r["trial_key"] for r in read_jsonl(w2)}
+        self.assertFalse(keys1 & keys2)
+        self.assertTrue(all(r["key_env"] == "VAS_TEST_KEY_2" for r in read_jsonl(w1)))
+        self.assertTrue(all("key_env" not in r for r in read_jsonl(w2)))
+
+        summary = merge(main_log, [w1, w2], claims)
+        self.assertEqual((summary["appended"], summary["unique_trials"], summary["orphan_claims"]), (334, 384, 0))
+        self.assertEqual(merge(main_log, [w1, w2], claims)["appended"], 0)  # idempotent
+        self.assertEqual(len(read_jsonl(main_log)), 384)
+
+        with self.assertRaises(ValueError):
+            run_experiment(out_log=w1, key_env="VAS_TEST_KEY_MISSING", **common)
+
 
 if __name__ == "__main__":
     unittest.main()

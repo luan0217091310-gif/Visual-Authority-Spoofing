@@ -29,3 +29,6 @@ paper/build/*.html
 # model-rater answers stay local until human readers have labelled the sheet (they would reveal answers)
 review/annotation/model_raters/*.csv
 review/annotation/model_raters/*.jsonl
+
+# Parallel worker scratch files (transient; merged into runs/live_holdout_*.jsonl)
+runs/workers/

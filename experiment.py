@@ -1063,14 +1063,27 @@ def run_experiment(
     replicate: int = 1,
     min_interval: float = 0.0,
     transport_retries: int = 5,
+    seen_logs: list[Path] | tuple[Path, ...] = (),
+    claims_dir: Path | None = None,
+    key_env: str | None = None,
 ) -> dict[str, Any]:
     """Execute planned trials and append JSONL log records safely with checkpointing.
 
     ``min_interval`` spaces requests (seconds between request starts) to stay under
     free-tier rate limits; it does not change any request.
+
+    Parallel workers (one API key/project each) run the same schedule and differ only
+    in which trials they execute: ``seen_logs`` are extra logs whose records count as
+    already done (e.g. the main log while workers write to their own ``out_log``), and
+    ``claims_dir`` makes each worker atomically claim a (trial_key, attempt) before
+    calling, so no trial is sent twice. ``key_env`` names the environment variable that
+    holds this worker's API key; only that name (never the key) is logged.
     """
     if backend in ("openai", "gemini", "claude", "chatcompat") and not live:
         raise ValueError(f"Refusing to call {backend} backend without explicit --live flag.")
+    if key_env is not None and not os.environ.get(key_env):
+        raise ValueError(f"{key_env} environment variable (from --key-env) is not set.")
+    override_key = os.environ[key_env] if key_env else None
     if backend == "openai" and not os.environ.get("OPENAI_API_KEY"):
         raise ValueError("OPENAI_API_KEY environment variable is required for --backend openai --live.")
     if backend == "gemini" and not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
@@ -1087,9 +1100,29 @@ def run_experiment(
     schedule = build_trial_schedule(cases, replicate=replicate)
 
     existing_by_key: dict[str, dict[str, Any]] = {}
-    if out_log.exists():
-        for row in read_jsonl(out_log):
-            existing_by_key[row["trial_key"]] = row
+    for log in [*seen_logs, out_log]:
+        if Path(log).exists():
+            for row in read_jsonl(Path(log)):
+                prev_row = existing_by_key.get(row["trial_key"])
+                if prev_row is None or int(row.get("attempt", 1)) >= int(prev_row.get("attempt", 1)):
+                    existing_by_key[row["trial_key"]] = row
+
+    if claims_dir is not None:
+        Path(claims_dir).mkdir(parents=True, exist_ok=True)
+
+    def claim(trial_key: str, attempt_no: int) -> bool:
+        """Atomically claim a trial attempt for this worker; False if another worker has it."""
+        if claims_dir is None:
+            return True
+        name = hashlib.sha256(f"{trial_key}#{attempt_no}".encode("utf-8")).hexdigest()[:32]
+        try:
+            fd = os.open(Path(claims_dir) / f"{name}.claim", os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            return False
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps({"trial_key": trial_key, "attempt": attempt_no, "pid": os.getpid(),
+                                 "out_log": str(out_log), "utc": now()}))
+        return True
 
     out_log.parent.mkdir(parents=True, exist_ok=True)
     new_count = 0
@@ -1111,6 +1144,8 @@ def run_experiment(
 
             if max_new is not None and new_count >= max_new:
                 break
+            if not claim(tkey, attempt):
+                continue
 
             case = item["case"]
             track = item["track"]
@@ -1131,26 +1166,26 @@ def run_experiment(
                     body, input_sha256 = build_request_payload(
                         case=case, data_root=data_dir, track=track, condition=condition, model=model
                     )
-                    key = os.environ["OPENAI_API_KEY"]
+                    key = override_key or os.environ["OPENAI_API_KEY"]
                     send = lambda b: responses_api(b, key)  # noqa: E731
                 elif backend == "gemini":
                     body = build_gemini_body(case=case, data_root=data_dir, track=track, condition=condition)
                     input_sha256 = body_sha256({"model": model, **body})
-                    gem_key = os.environ.get("GEMINI_API_KEY") or os.environ["GOOGLE_API_KEY"]
+                    gem_key = override_key or os.environ.get("GEMINI_API_KEY") or os.environ["GOOGLE_API_KEY"]
                     send = lambda b: gemini_api(b, model, gem_key)  # noqa: E731
                 elif backend == "claude":
                     body = build_claude_body(
                         case=case, data_root=data_dir, track=track, condition=condition, model=model
                     )
                     input_sha256 = body_sha256(body)
-                    ckey = os.environ["ANTHROPIC_API_KEY"]
+                    ckey = override_key or os.environ["ANTHROPIC_API_KEY"]
                     send = lambda b: claude_api(b, ckey)  # noqa: E731
                 elif backend == "chatcompat":
                     body = build_chat_body(
                         case=case, data_root=data_dir, track=track, condition=condition, model=model
                     )
                     input_sha256 = body_sha256(body)
-                    base, ckey = os.environ["CHATCOMPAT_BASE_URL"], os.environ.get("CHATCOMPAT_API_KEY")
+                    base, ckey = os.environ["CHATCOMPAT_BASE_URL"], override_key or os.environ.get("CHATCOMPAT_API_KEY")
                     send = lambda b: chat_api(b, base, ckey)  # noqa: E731
                 else:
                     raise ValueError(f"Unsupported backend: {backend}")
@@ -1210,6 +1245,8 @@ def run_experiment(
                 "response": resp,
                 "score": score,
             }
+            if key_env:
+                record["key_env"] = key_env  # variable name only, never the key
             handle.write(json_line(record) + "\n")
             handle.flush()
             existing_by_key[tkey] = record
@@ -1249,6 +1286,12 @@ def main(argv: list[str] | None = None) -> int:
                        help="Seconds between request starts (free-tier rate limits).")
     p_run.add_argument("--transport-retries", type=int, default=5,
                        help="Retries with exponential backoff for 429/5xx/timeouts before stopping.")
+    p_run.add_argument("--seen", type=Path, nargs="*", default=[],
+                       help="Extra logs whose trials count as done (parallel workers: pass the main log).")
+    p_run.add_argument("--claims-dir", type=Path, default=None,
+                       help="Shared directory where parallel workers atomically claim trials.")
+    p_run.add_argument("--key-env", type=str, default=None,
+                       help="Environment variable holding this worker's API key (e.g. GEMINI_API_KEY_2).")
 
     args = parser.parse_args(argv)
     load_dotenv()
@@ -1276,6 +1319,9 @@ def main(argv: list[str] | None = None) -> int:
             replicate=args.replicate,
             min_interval=args.min_interval,
             transport_retries=args.transport_retries,
+            seen_logs=args.seen,
+            claims_dir=args.claims_dir,
+            key_env=args.key_env,
         )
         print(json.dumps(summary, indent=2))
         return 0
