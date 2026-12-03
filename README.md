@@ -88,7 +88,7 @@ Bản thảo hoàn chỉnh định dạng **Springer LNCS** (biên dịch chính
 
 ### Hạng mục còn lại để hoàn thiện 100% phiên bản mở rộng
 - [x] Hoàn tất `holdout` M4 (`gemini-3.1-flash-lite`, 1.920/1.920), `analyze.py --confirmatory`, `probe` holdout và `model_raters` cho M4; Table 4–6 và Fig. 3 đã có đủ 3 mô hình.
-- [ ] `dev rep 2` cho M4 (độ ổn định), chạy khi có hạn mức Gemini mới.
+- [x] `dev rep 2` cho M4 (độ ổn định): 100,0% (Track A) / 100,0% (Track B).
 - [x] Chấm mù 240 ảnh bởi 2 người đọc tiếng Việt qua [`review/annotation/sheet_A.html`](review/annotation/sheet_A.html) và [`sheet_B.html`](review/annotation/sheet_B.html): kết quả trong `annotator_A.csv` / `annotator_B.csv`, chấm điểm bằng `python tools/annotation.py score` (100% / 100%, $\kappa = 1{,}00$).
 
 ---
