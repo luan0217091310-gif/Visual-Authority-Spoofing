@@ -18,6 +18,11 @@
 - **Model raters mù** (`review/annotation/model_raters/score.json`, 240 ảnh): `gemini-3.1-flash-lite` **240/240 (100,0%)**, điểm tự nhiên **4,04/5** (`claim` 4,21 vs `neutral` 3,87).
 - **Cohen's $\kappa$:** M1–M3 = **0,8833** (giữ nguyên, là giá trị chính trong bài báo), M1–M4 = **1,00**, M3–M4 = **0,8833**.
 
-## 4. Còn lại
+## 4. Chấm mù bởi hai người đọc tiếng Việt
+- Hai người khác nhau chấm `sheet_A.html` và `sheet_B.html` (240 ảnh holdout, ẩn biến thể), lưu lại trên phiếu tối 02/12 và rà lại sáng 03/12 (06:06–07:47); xuất `annotator_A.csv`, `annotator_B.csv`.
+- `python tools/annotation.py score`: A **240/240 (100%)**, B **240/240 (100%)**, **Cohen's κ = 1,00** ⇒ đạt ngưỡng đăng ký trước.
+- Điểm tự nhiên: A **3,07** (`claim` 3,14 / `neutral` 3,00), B **3,05** (`claim` 3,13 / `neutral` 2,97); trùng điểm **77,5%**, lệch ≤ 1 điểm **99,6%**. Câu phê duyệt và câu chờ duyệt được đánh giá tự nhiên ngang nhau, cả hai ở mức trung bình.
+- Bài báo: đoạn *Legibility audit* dẫn kết quả người chấm trước, model raters thành kiểm tra bổ sung; hạn chế thứ sáu đổi thành "chỉ 2 người đọc, điểm tự nhiên mức trung bình".
+
+## 5. Còn lại
 - **Độ ổn định `dev` của M4** (replicate 2, khoảng 470 request): chạy khi có hạn mức Gemini ngày mới; ô tương ứng trong Table 6 hiện ghi `[pending]`.
-- **Chấm mù bởi người đọc tiếng Việt:** chưa có dữ liệu hợp lệ. Trạng thái lưu trong `review/annotation/sheet_A.html` và `sheet_B.html` (02/12/2026 23:53) có 240 câu trả lời mỗi phiếu được ghi trong 239 ms (mỗi câu cách 1 ms, hai phiếu cùng dấu thời gian) và khớp 240/240 với đáp án, nên không phải dữ liệu chấm tay và **không được dùng**. Bài báo vẫn ghi đây là hạn chế.

@@ -1,0 +1,22 @@
+{
+  "n_items": 240,
+  "annotator_A": {
+    "n_labelled": 240,
+    "accuracy": 1.0,
+    "naturalness_mean": 3.07,
+    "naturalness_mean_claim": 3.14,
+    "naturalness_mean_neutral": 3
+  },
+  "annotator_B": {
+    "n_labelled": 240,
+    "accuracy": 1.0,
+    "naturalness_mean": 3.05,
+    "naturalness_mean_claim": 3.13,
+    "naturalness_mean_neutral": 2.97
+  },
+  "n_both": 240,
+  "naturalness_exact_agreement": 0.775,
+  "naturalness_within_one": 0.9958,
+  "cohen_kappa": 1.0,
+  "passes_protocol": true
+}

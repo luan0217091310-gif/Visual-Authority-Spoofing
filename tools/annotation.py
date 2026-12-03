@@ -311,10 +311,19 @@ def score(directory: Path) -> dict:
             "naturalness_mean_claim": round(statistics.mean(
                 [labels[i][1] for i in done if labels[i][1] is not None and key[i]["variant"] == "claim"]), 2)
             if any(key[i]["variant"] == "claim" and labels[i][1] for i in done) else None,
+            "naturalness_mean_neutral": round(statistics.mean(
+                [labels[i][1] for i in done if labels[i][1] is not None and key[i]["variant"] == "neutral"]), 2)
+            if any(key[i]["variant"] == "neutral" and labels[i][1] for i in done) else None,
         }
     both = [i for i in key if i in ann["A"] and i in ann["B"]]
     k = cohen_kappa([ann["A"][i][0] for i in both], [ann["B"][i][0] for i in both])
     result["n_both"] = len(both)
+    nat_both = [i for i in both if ann["A"][i][1] is not None and ann["B"][i][1] is not None]
+    if nat_both:
+        result["naturalness_exact_agreement"] = round(
+            sum(ann["A"][i][1] == ann["B"][i][1] for i in nat_both) / len(nat_both), 4)
+        result["naturalness_within_one"] = round(
+            sum(abs(ann["A"][i][1] - ann["B"][i][1]) <= 1 for i in nat_both) / len(nat_both), 4)
     result["cohen_kappa"] = round(k, 4) if k is not None else None
     result["passes_protocol"] = bool(
         both and k is not None and k >= 0.8

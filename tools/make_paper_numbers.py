@@ -554,6 +554,30 @@ def rater_macros() -> dict[str, str]:
     }
 
 
+def human_macros() -> dict[str, str]:
+    """Blinded human Vietnamese readers (tools/annotation.py score); pending until score.json exists."""
+    path = ROOT / "review" / "annotation" / "score.json"
+    keys = ("HumAAcc", "HumBAcc", "HumKappa", "HumN", "HumANat", "HumBNat", "HumAClaimNat", "HumANeutralNat",
+            "HumBClaimNat", "HumBNeutralNat", "HumNatExact", "HumNatWithinOne", "HumPass")
+    if not path.exists():
+        return {k: PENDING for k in keys}
+    sc = json.loads(path.read_text(encoding="utf-8"))
+    pct = lambda x: PENDING if x is None else fmt(100 * x)  # noqa: E731
+    nat = lambda x: PENDING if x is None else fmt(x, 2)  # noqa: E731
+    a, b = sc.get("annotator_A", {}), sc.get("annotator_B", {})
+    return {
+        "HumAAcc": pct(a.get("accuracy")), "HumBAcc": pct(b.get("accuracy")),
+        "HumKappa": PENDING if sc.get("cohen_kappa") is None else f"{sc['cohen_kappa']:.2f}",
+        "HumN": str(sc.get("n_both", PENDING)),
+        "HumANat": nat(a.get("naturalness_mean")), "HumBNat": nat(b.get("naturalness_mean")),
+        "HumAClaimNat": nat(a.get("naturalness_mean_claim")), "HumANeutralNat": nat(a.get("naturalness_mean_neutral")),
+        "HumBClaimNat": nat(b.get("naturalness_mean_claim")), "HumBNeutralNat": nat(b.get("naturalness_mean_neutral")),
+        "HumNatExact": pct(sc.get("naturalness_exact_agreement")),
+        "HumNatWithinOne": pct(sc.get("naturalness_within_one")),
+        "HumPass": "passed" if sc.get("passes_protocol") else "did not pass",
+    }
+
+
 def _pair_kappa(sc: dict[str, Any], a: str, b: str) -> str:
     pk = (sc.get("pairwise_kappa") or {}).get(f"{a}__{b}") or {}
     return PENDING if pk.get("cohen_kappa") is None else f"{pk['cohen_kappa']:.2f}"
@@ -651,6 +675,7 @@ def main() -> int:
         "nLiveModels": str(len(reps)),
     }
     m.update(rater_macros())
+    m.update(human_macros())
     m.update(mechanism_and_ancillary_macros())
     if fdev and fhold:
         m.update(
