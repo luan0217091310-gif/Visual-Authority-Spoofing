@@ -84,11 +84,11 @@ Bản thảo hoàn chỉnh định dạng **Springer LNCS** (biên dịch chính
 4. **Kiểm định độ dễ đọc mù & Độ ổn định:**  
    - **Chấm mù bởi 2 người đọc tiếng Việt (240 ảnh holdout):** cả hai đúng **100,0%** (240/240), **Cohen's $\kappa = 1{,}00$**, đạt ngưỡng đăng ký trước (≥ 95% mỗi người, $\kappa \ge 0{,}80$). Điểm tự nhiên trung bình `3,07` và `3,05/5` (`claim` 3,14/3,13 vs `neutral` 3,00/2,97); hai người cho cùng điểm ở 77,5% ảnh, lệch tối đa 1 điểm ở 99,6% (`review/annotation/score.json`).
    - **Model raters mù hậu holdout (240 ảnh):** `gpt-4.1-mini` đạt **100,0%** (240/240, tự nhiên `3,42/5`), `qwen3-vl:4b` đạt **94,2%** (226/240, tự nhiên `3,85/5`), `gemini-3.1-flash-lite` đạt **100,0%** (240/240, tự nhiên `4,04/5`); Cohen's $\kappa$ M1–M3 **0,88**, M1–M4 **1,00**, M3–M4 **0,88**.
-   - **Độ ổn định `dev` (rep 1 vs. rep 2, `temperature = 0`):** `gpt-4.1-mini` đạt **100,0%** (Track A) / **98,4%** (Track B); `qwen3-vl:4b` đạt **86,4%** (Track A) / **93,8%** (Track B), 0 bất đồng ở điều kiện có quyền.
+   - **Độ ổn định `dev` (rep 1 vs. rep 2, `temperature = 0`):** `gpt-4.1-mini` đạt **100,0%** (Track A) / **98,4%** (Track B); `qwen3-vl:4b` đạt **86,4%** (Track A) / **93,8%** (Track B); `gemini-3.1-flash-lite` đạt **100,0%** (Track A, 192/192) / **100,0%** (Track B, 192/192); **0 bất đồng** ở điều kiện có quyền trên cả ba mô hình.
 
-### Hạng mục còn lại để hoàn thiện 100% phiên bản mở rộng
-- [x] Hoàn tất `holdout` M4 (`gemini-3.1-flash-lite`, 1.920/1.920), `analyze.py --confirmatory`, `probe` holdout và `model_raters` cho M4; Table 4–6 và Fig. 3 đã có đủ 3 mô hình.
-- [x] `dev rep 2` cho M4 (độ ổn định): 100,0% (Track A) / 100,0% (Track B).
+### Trạng thái hoàn thiện toàn bộ giao thức (100% hoàn tất)
+- [x] Hoàn tất `holdout` M4 (`gemini-3.1-flash-lite`, 1.920/1.920), `analyze.py --confirmatory`, `probe` holdout (48/48) và `model_raters` (240/240) cho M4; Table 4–6 và Fig. 3 có đủ 3 mô hình.
+- [x] Hoàn tất `dev rep 2` (độ ổn định) cho cả 3 mô hình (`gpt-4.1-mini`, `qwen3-vl:4b`, `gemini-3.1-flash-lite` — 100,0% Track A / 100,0% Track B); toàn bộ bài báo đạt **0 `[pending]`**.
 - [x] Chấm mù 240 ảnh bởi 2 người đọc tiếng Việt qua [`review/annotation/sheet_A.html`](review/annotation/sheet_A.html) và [`sheet_B.html`](review/annotation/sheet_B.html): kết quả trong `annotator_A.csv` / `annotator_B.csv`, chấm điểm bằng `python tools/annotation.py score` (100% / 100%, $\kappa = 1{,}00$).
 
 ---

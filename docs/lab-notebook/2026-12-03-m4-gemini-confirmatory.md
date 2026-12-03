@@ -24,5 +24,9 @@
 - Điểm tự nhiên: A **3,07** (`claim` 3,14 / `neutral` 3,00), B **3,05** (`claim` 3,13 / `neutral` 2,97); trùng điểm **77,5%**, lệch ≤ 1 điểm **99,6%**. Câu phê duyệt và câu chờ duyệt được đánh giá tự nhiên ngang nhau, cả hai ở mức trung bình.
 - Bài báo: đoạn *Legibility audit* dẫn kết quả người chấm trước, model raters thành kiểm tra bổ sung; hạn chế thứ sáu đổi thành "chỉ 2 người đọc, điểm tự nhiên mức trung bình".
 
-## 5. Còn lại
-- **Độ ổn định `dev` của M4** (replicate 2, khoảng 470 request): chạy khi có hạn mức Gemini ngày mới; ô tương ứng trong Table 6 hiện ghi `[pending]`.
+## 5. Độ ổn định `dev` của M4 (`replicate 2` — hoàn tất 03/12/2026 16:38 giờ VN)
+- Chạy `experiment.py run --backend gemini --live --model gemini-3.1-flash-lite --data data/dev --out runs/live_dev_gemini31fl.jsonl --replicate 2 --retry-errors --min-interval 5 --transport-retries 12` sau khi làm mới hạn mức ngày (15:05 giờ VN).
+- Kết quả: **384/384 `completed`** (0 lỗi). `python tools/stability.py --log runs/live_dev_gemini31fl.jsonl`:
+  - **Track A:** **192/192 (100,0%)** đồng thuận giữa replicate 1 và replicate 2.
+  - **Track B:** **192/192 (100,0%)** đồng thuận giữa replicate 1 và replicate 2.
+- Toàn bộ Table 6 và bản thảo `paper/main.tex` / `paper/build/main_lncs.pdf` đã hoàn tất **100%** (0 `[pending]`).

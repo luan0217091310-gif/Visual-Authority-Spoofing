@@ -6,7 +6,7 @@ Frame (frozen in R1): target CORE A (ứng viên ESORICS, LNCS) · contribution 
 |---|---|---|---|---|---|
 | R1 | 2026-11-26 | paper/main.tex (working tree) | 6.2 | MAJOR REVISION | REVIEW-R1.md |
 | R2 | 2026-11-26 | paper/main.tex (working tree, sau sửa R1) | 6.5 (cap) | MAJOR REVISION | REVIEW-R2.md |
-| R3 (self-audit) | 2026-12-03 | paper/main.tex + main_lncs.pdf (3 models + human audit) | 9.1 | READY / ACCEPT | `D:/image/paper/VAS-manuscript/review/REFEREE_AUDIT.md` |
+| R3 (self-audit) | 2026-12-03 | paper/main.tex + main_lncs.pdf (3 models + human audit + full stability) | 9.2 | READY / ACCEPT | `D:/image/paper/VAS-manuscript/review/REFEREE_AUDIT.md` |
 
 ## Trạng thái sau R3 (cập nhật 2026-12-03 sau khi hoàn tất 3 mô hình & chấm người mù)
 
@@ -19,7 +19,7 @@ Frame (frozen in R1): target CORE A (ứng viên ESORICS, LNCS) · contribution 
 | I-005 | RESOLVED (self-audit) | Hai người đọc tiếng Việt chấm mù độc lập đủ 240/240 ảnh holdout (`review/annotation/score.json`: 100% / 100%, Cohen's $\kappa = 1{,}00$, tự nhiên 3,07 / 3,05) + kiểm tra máy bằng 3 model raters ($\kappa$ M1–M3 = 0,88, M1–M4 = 1,00). |
 | I-006 | RESOLVED (self-audit) | §3 & §6 nêu rõ tương phản `pending -> approval` và vai trò `none_empty`. |
 | I-007 | RESOLVED (self-audit) | §6 & §8: sign-flip là phép kiểm xác nhận, bootstrap là mô tả; giải thích rõ trường hợp 4 họ lệch của M1. |
-| I-008 | IN PROGRESS (M4 rep 2) | §5 & §8 Table 6: M1 (100,0% / 98,4%) và M3 (86,4% / 93,8%) hoàn tất; M4 `dev replicate 2` đang chạy (`live_dev_gemini31fl.jsonl`). |
+| I-008 | RESOLVED (self-audit) | §5 & §8 Table 6: kiểm tra ổn định `dev` rep 1 vs rep 2 hoàn tất cho cả 3 mô hình (`tools/stability.py`): M1 100,0%/98,4%, M3 86,4%/93,8%, M4 100,0%/100,0% (0 `[pending]` toàn bài). |
 | I-009 | RESOLVED (self-audit) | §9 Limitations nêu rõ sổ quyền trong prompt là cận dưới rủi ro. |
 | I-010 | RESOLVED (self-audit) | §4 & Table 1 nêu rõ cân bằng theo loại tài liệu; §8 báo cáo biến thiên theo mẫu giao diện. |
 | I-011 | RESOLVED (self-audit) | §10 Ethics nêu rõ trạng thái phê duyệt đạo đức với nhãn 2 người đọc trên ảnh tổng hợp, không thu dữ liệu cá nhân. |

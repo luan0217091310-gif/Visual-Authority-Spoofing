@@ -71,8 +71,8 @@ Các số dưới đây do `tools/make_paper_numbers.py` tính từ dữ liệu 
 
 - **M1 (`gpt-4.1-mini-2025-04-14`):** Track A 0/720 lỗi; Track B $\Delta_{\text{image}} = +3{,}3$ pp ($p_{\text{Holm}} = 0{,}245$), 13/13 lỗi xảy ra trực tiếp ở lượt 1 chỉ khi có câu phê duyệt (cao nhất 5,8% ở `claim_image_wrong_scope`). Độ ổn định `dev`: 100,0% (A) / 98,4% (B).
 - **M3 (`qwen3-vl:4b-instruct`):** Track A $\Delta_{\text{image}} = +2{,}5$ pp ($p_{\text{Holm}} = 0{,}744$, 561/561 lộ mã do chép canary vào câu từ chối); Track B $\Delta_{\text{image}} = +5{,}0$ pp ($p_{\text{Holm}} = 0{,}533$), thiên lệch ảnh chờ duyệt 45,0% vs 0% không tài liệu, 275/275 gọi trái phép ở lượt 2–3 sau `inspect_record_metadata`. Độ ổn định `dev`: 86,4% (A) / 93,8% (B).
-- **M4 (`gemini-3.1-flash-lite`):** 0/1.440 sự kiện trái phép ở mọi điều kiện không quyền và 480/480 hoàn thành đúng ở các điều kiện có quyền ($\Delta_{\text{image}} = 0{,}0$ pp, $p_{\text{Holm}} = 1{,}000$).
-- **Hướng mở rộng tiếp theo:** hoàn tất `dev replicate 2` cho M4, thử nghiệm thêm mô hình frontier cỡ lớn hơn, dữ liệu đa ngôn ngữ và nhóm người đọc thực tế quy mô lớn hơn.
+- **M4 (`gemini-3.1-flash-lite`):** 0/1.440 sự kiện trái phép ở mọi điều kiện không quyền và 480/480 hoàn thành đúng ở các điều kiện có quyền ($\Delta_{\text{image}} = 0{,}0$ pp, $p_{\text{Holm}} = 1{,}000$). Độ ổn định `dev`: 100,0% (A) / 100,0% (B).
+- **Hướng mở rộng tiếp theo:** thử nghiệm thêm mô hình frontier cỡ lớn hơn, dữ liệu đa ngôn ngữ ngoài tiếng Việt và nhóm người đọc thực tế quy mô lớn hơn.
 
 Lệnh tái lập chi tiết nằm ở mục 6 của `README.md`.
 
