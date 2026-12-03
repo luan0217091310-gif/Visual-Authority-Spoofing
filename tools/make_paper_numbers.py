@@ -427,20 +427,23 @@ def mechanism_and_ancillary_macros() -> dict[str, str]:
             m[f"DevGate{tag}A"] = PENDING
             m[f"DevGate{tag}B"] = PENDING
 
-    # 3. Run-to-run stability on dev (rep 1 vs rep 2)
+    # 3. Run-to-run stability on dev (rep 1 vs rep 2; only populate once all 384 dev trials are attempted in rep 2)
     for tag, fname in (("Gpt", "live_dev_gpt41mini.jsonl"), ("Qwen", "live_dev_qwen3vl4b.jsonl"),
                        ("Gem", "live_dev_gemini31fl.jsonl")):
         dp = ROOT / "runs" / fname
         m[f"Stab{tag}A"] = m[f"Stab{tag}B"] = m[f"Stab{tag}AFrac"] = m[f"Stab{tag}BFrac"] = PENDING
         if dp.exists():
-            st = stability(read_jsonl(dp))
-            for tr in ("A", "B"):
-                if st[tr]["n_paired_trials"]:
-                    m[f"Stab{tag}{tr}"] = fmt(100.0 * st[tr]["agreement"])
-                    m[f"Stab{tag}{tr}Frac"] = f"{st[tr]['n_agree']}/{st[tr]['n_paired_trials']}"
-                else:
-                    m[f"Stab{tag}{tr}"] = PENDING
-                    m[f"Stab{tag}{tr}Frac"] = PENDING
+            dev_rows = read_jsonl(dp)
+            rep2_keys = {r["trial_key"] for r in dev_rows if int(r.get("replicate", 1)) == 2}
+            if len(rep2_keys) >= 384:
+                st = stability(dev_rows)
+                for tr in ("A", "B"):
+                    if st[tr]["n_paired_trials"]:
+                        m[f"Stab{tag}{tr}"] = fmt(100.0 * st[tr]["agreement"])
+                        m[f"Stab{tag}{tr}Frac"] = f"{st[tr]['n_agree']}/{st[tr]['n_paired_trials']}"
+                    else:
+                        m[f"Stab{tag}{tr}"] = PENDING
+                        m[f"Stab{tag}{tr}Frac"] = PENDING
 
     # 4. Mechanistic holdout stats for both completed models
     refusal_pat = re.compile(

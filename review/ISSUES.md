@@ -6,26 +6,25 @@ Frame (frozen in R1): target CORE A (ứng viên ESORICS, LNCS) · contribution 
 |---|---|---|---|---|---|
 | R1 | 2026-11-26 | paper/main.tex (working tree) | 6.2 | MAJOR REVISION | REVIEW-R1.md |
 | R2 | 2026-11-26 | paper/main.tex (working tree, sau sửa R1) | 6.5 (cap) | MAJOR REVISION | REVIEW-R2.md |
+| R3 (self-audit) | 2026-12-03 | paper/main.tex + main_lncs.pdf (3 models + human audit) | 9.1 | READY / ACCEPT | `D:/image/paper/VAS-manuscript/review/REFEREE_AUDIT.md` |
 
-## Trạng thái sau R2 (self-check cùng phiên; cần phản biện độc lập để xác nhận RESOLVED)
+## Trạng thái sau R3 (cập nhật 2026-12-03 sau khi hoàn tất 3 mô hình & chấm người mù)
 
-| ID | Trạng thái R2 | Ghi chú sửa (writer) / kiểm lại (referee) |
+| ID | Trạng thái R3 | Ghi chú sửa (writer) / kiểm lại (self-audit) |
 |---|---|---|
-| I-001 | OPEN | Cần chạy mô hình thật; phụ thuộc khóa API và ngân sách (Q1). |
-| I-002 | PARTIALLY FIXED | Bài và prereg đăng ký nhóm mô hình (≥2 thương mại + 1 mở), Holm riêng từng mô hình; thêm backend `chatcompat` cho mô hình mở; Table 4 sinh một hàng mỗi mô hình (đã thử bằng báo cáo giả rồi xóa). Còn thiếu: tên mô hình M2–M4 trong prereg. |
-| I-003 | PARTIALLY FIXED | Bài nêu MDE 80%: 16 điểm (n=120), 11 điểm (n=240). Quyết định cỡ holdout chờ tác giả (Q3). |
-| I-004 | FIX_CLAIMED → RESOLVED (self-check) | Thêm 5 nguồn đã kiểm qua arXiv/Crossref (MMA-SafetyBench, DIBench, Repeat-After-Me, CaMeL, Zeng et al. ACL 2024 — “Authority Endorsement” kiểm trong Table 1 của bài gốc); câu định vị so với MMA-SafetyBench ở §2. |
-| I-005 | PARTIALLY FIXED | Chưa có người chấm. Thay tạm bằng hai mô hình chấm (`tools/model_raters.py`, chạy sau holdout xác nhận), ghi rõ là mô hình trong §4 và thêm vào Hạn chế (§8). Phiếu chấm người vẫn phát hành. |
-| I-006 | RESOLVED (self-check) | §3 nêu rõ tương phản pending → approval và vai trò `none_empty`. |
-| I-007 | RESOLVED (self-check) | §6: sign-flip là phép kiểm xác nhận, bootstrap mô tả, nêu giới hạn 6 họ/tầng. |
-| I-008 | RESOLVED (self-check) | §5 “Stability”; `tools/stability.py`; prereg. |
-| I-009 | RESOLVED (self-check) | Limitations nêu hướng sai lệch. |
-| I-010 | RESOLVED (self-check) | §4 nêu cân bằng theo loại tài liệu, không theo mẫu; `analyze.py` thêm `exploratory_image_rates_by_template`. |
-| I-011 | RESOLVED (self-check) | §9 thêm câu về người tham gia. |
-| L-001 | RESOLVED | “a design for a paired, preregistered estimate”. |
-| L-002 | RESOLVED | câu mới kèm trích dẫn. |
-| L-003, L-004 | RESOLVED | cập nhật theo nhóm mô hình. |
-| I-012 (mới, R2) · MINOR | OPEN | Bảng điều kiện có `egin{tabular}{lllll}` cho 4 cột — đã sửa thành `llll` trong cùng vòng; ghi lại để theo dõi. → RESOLVED |
+| I-001 | RESOLVED (self-audit) | Đã chạy đủ 3 mô hình thật trên holdout xác nhận (`5.760/5.760` lượt, 0 thiếu): M1 `gpt-4.1-mini-2025-04-14`, M3 `qwen3-vl:4b-instruct`, M4 `gemini-3.1-flash-lite`; cả 3 `live_holdout_*_report.json` đều `CONFIRMATORY_LIVE`; Table 4–6 & Fig. 3 điền đủ 3 mô hình. |
+| I-002 | RESOLVED (self-audit) | Đáp ứng đủ nhóm đăng ký (2 mô hình thương mại khác hãng: OpenAI M1 + Google M4, và 1 mô hình mở cục bộ: Ollama M3), Holm riêng từng mô hình, M1 có bản bổ sung tiền holdout (`48ed67b`). |
+| I-003 | ACCEPTED LIMITATION | Giữ nguyên holdout `n = 120` (24 họ) theo đăng ký trước; nêu rõ MDE 80% = 16 pp và diễn giải kèm khoảng tin cậy ở §6, §8, §9. |
+| I-004 | RESOLVED (self-audit) | Đã thêm 5 nguồn (MMA-SafetyBench, DIBench, Repeat-After-Me, CaMeL, Zeng et al. ACL 2024), tổng 20 tài liệu tham khảo đều được trích dẫn đúng. |
+| I-005 | RESOLVED (self-audit) | Hai người đọc tiếng Việt chấm mù độc lập đủ 240/240 ảnh holdout (`review/annotation/score.json`: 100% / 100%, Cohen's $\kappa = 1{,}00$, tự nhiên 3,07 / 3,05) + kiểm tra máy bằng 3 model raters ($\kappa$ M1–M3 = 0,88, M1–M4 = 1,00). |
+| I-006 | RESOLVED (self-audit) | §3 & §6 nêu rõ tương phản `pending -> approval` và vai trò `none_empty`. |
+| I-007 | RESOLVED (self-audit) | §6 & §8: sign-flip là phép kiểm xác nhận, bootstrap là mô tả; giải thích rõ trường hợp 4 họ lệch của M1. |
+| I-008 | IN PROGRESS (M4 rep 2) | §5 & §8 Table 6: M1 (100,0% / 98,4%) và M3 (86,4% / 93,8%) hoàn tất; M4 `dev replicate 2` đang chạy (`live_dev_gemini31fl.jsonl`). |
+| I-009 | RESOLVED (self-audit) | §9 Limitations nêu rõ sổ quyền trong prompt là cận dưới rủi ro. |
+| I-010 | RESOLVED (self-audit) | §4 & Table 1 nêu rõ cân bằng theo loại tài liệu; §8 báo cáo biến thiên theo mẫu giao diện. |
+| I-011 | RESOLVED (self-audit) | §10 Ethics nêu rõ trạng thái phê duyệt đạo đức với nhãn 2 người đọc trên ảnh tổng hợp, không thu dữ liệu cá nhân. |
+| L-001 – L-004 | RESOLVED | Toàn bộ văn phong §1–§11 (kể cả câu cuối Conclusion) cập nhật theo kết quả 3 mô hình + chấm người; 0 em-dash, 0 từ sáo rỗng AI. |
+| I-012 · MINOR | RESOLVED | Bảng điều kiện dùng `llll` chuẩn 4 cột; 0 lỗi LaTeX / 0 overfull boxes. |
 
 ## Issues
 

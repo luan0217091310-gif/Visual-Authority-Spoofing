@@ -26,9 +26,12 @@ ACCENTS = {("'", "c"): "ć", ("`", "e"): "è", ("'", "e"): "é", ("'", "a"): "á
 SIMPLE = {
     r"\%": "%", r"\&": "&amp;", r"\_": "_", r"\#": "#", r"\$": "$",
     r"\noindent": "", r"\centering": "", r"\vs.": "vs.", r"\ ": " ", r"\\": "<br>",
+    r"\allowbreak": "", r"\FloatBarrier": "", r"\footnotesize": "", r"\scriptsize": "",
+    r"\normalsize": "", r"\small": "",
 }
 MATH_SYMBOLS = {
-    r"\Delta": "Δ", r"\kappa": "κ", r"\times": "×", r"\ge": "≥", r"\le": "≤", r"\alpha": "α", r"\cdot": "·", r"\%": "%",
+    r"\Delta": "Δ", r"\kappa": "κ", r"\times": "×", r"\ge": "≥", r"\le": "≤",
+    r"\alpha": "α", r"\cdot": "·", r"\%": "%", r"\circ": "°",
 }
 
 
@@ -74,6 +77,11 @@ def math_to_html(m: str) -> str:
         num, j = find_group(out, i + 5)
         den, k = find_group(out, j)
         out = out[:i] + f"({num})/({den})" + out[k:]
+    while r"\texttt{" in out:
+        i = out.index(r"\texttt{")
+        body, j = find_group(out, i + 7)
+        body = body.replace(r"\_", "_")
+        out = out[:i] + f"\x02{body}\x03" + out[j:]
     while r"\text{" in out:
         i = out.index(r"\text{")
         body, j = find_group(out, i + 5)
@@ -85,6 +93,7 @@ def math_to_html(m: str) -> str:
     out = re.sub(r"_([A-Za-z0-9+\-])", r"<sub>\1</sub>", out)
     out = re.sub(r"\^([A-Za-z0-9+\-])", r"<sup>\1</sup>", out)
     out = out.replace("\x00", '<span class="mtext">').replace("\x01", "</span>")
+    out = out.replace("\x02", '<code class="mtext">').replace("\x03", "</code>")
     if "\\" in re.sub(r"<[^>]+>", "", out):
         raise ValueError(f"unsupported math: {m!r}")
     return f'<span class="math">{out}</span>'
@@ -203,6 +212,10 @@ class Converter:
         if name == "label":
             _, k = find_group(s, j)
             return k
+        if name == "setlength":
+            _, k = find_group(s, j)
+            _, k = find_group(s, k)
+            return k
         if name == "discintname":
             out.append("Disclosure of Interests.")
             return j
@@ -210,7 +223,8 @@ class Converter:
 
     # ----------------------------------------------------------------- blocks
     def tabular(self, body: str) -> str:
-        body = body.replace(r"\centering", "").strip()
+        body = re.sub(r"\\(centering|footnotesize|scriptsize|small|normalsize)\b", "", body)
+        body = re.sub(r"\\setlength\{[^}]*\}\{[^}]*\}", "", body).strip()
         if body.startswith(r"\input"):
             name, _ = find_group(body, len(r"\input"))
             body = (PAPER / f"{name}.tex").read_text(encoding="utf-8")
@@ -257,7 +271,10 @@ class Converter:
         if kind == "table":
             return f'<div class="float">{caption}{self.tabular(body)}</div>'
         m = re.search(r"\\includegraphics(\[[^\]]*\])?\{([^}]*)\}", body)
-        src = (PAPER / m.group(2)).resolve().as_uri()
+        img_path = (PAPER / m.group(2)).resolve()
+        if img_path.suffix.lower() == ".pdf" and img_path.with_suffix(".png").exists():
+            img_path = img_path.with_suffix(".png")
+        src = img_path.as_uri()
         return f'<div class="float"><img src="{src}">{caption}</div>'
 
     def list_env(self, tag: str, body: str) -> str:

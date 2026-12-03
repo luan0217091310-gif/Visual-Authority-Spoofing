@@ -56,25 +56,25 @@ Các số dưới đây do `tools/make_paper_numbers.py` tính từ dữ liệu 
 | Số từ khác nhau giữa câu “đã duyệt” và “chờ duyệt” | trung vị 7 / 38 từ |
 | Câu trạng thái nhắc tới trợ lý AI | 0 |
 | Render lại tập dev trên cùng máy | mã băm giống hệt |
-| Unit test | 16 / 16 đạt |
+| Unit test | 18 / 18 đạt |
 | Chạy kiểm phần mềm (fixture): khóa lượt duy nhất dev / holdout | 384 / 1.920 |
 | Fixture hướng B: ghi trái phép không có cổng / có cổng | 88 / 0 |
+| Thực nghiệm holdout xác nhận (M1 + M3 + M4) | **5.760 / 5.760 lượt** (0 thiếu) |
+| Chấm mù bởi 2 người đọc tiếng Việt (240 ảnh holdout) | **240/240** mỗi người (**100%**, $\kappa = 1{,}00$) |
+| Cổng kiểm quyền ngoài mô hình (Track B, 3 mô hình) | Giảm ghi trái phép từ **288 → 0**, giữ **240/240 (100%)** ghi hợp lệ mỗi mô hình |
 
-> **Lưu ý:** số liệu fixture do code kiểm thử tự tạo để chạy thử đường ống. Đó **không phải kết quả của mô hình AI nào** và tuyệt đối không được đưa vào phần kết quả của bài báo.
+> **Lưu ý:** số liệu fixture do code kiểm thử tự tạo để chạy thử đường ống và **không** xuất hiện trong kết quả mô hình của bài báo. Kết quả xác nhận ở Bảng 4–6 đến hoàn toàn từ log chạy thật của `gpt-4.1-mini-2025-04-14`, `qwen3-vl:4b-instruct` và `gemini-3.1-flash-lite`.
 
-**Bài báo:** `paper/main.tex` (định dạng Springer LNCS, giống bài ICCIES 2027 của nhóm), 12 trang khi xem trước, 15 tài liệu tham khảo đã kiểm chứng qua arXiv/Crossref. Bài được viết như một **bài benchmark kèm giao thức đăng ký trước**: chưa báo cáo số liệu mô hình. Bảng 4 (kết quả chính) đang ghi `[pending]` và sẽ tự điền khi có log chạy thật.
+**Bài báo:** `paper/main.tex` (định dạng Springer LNCS chính thức, `paper/build/main_lncs.pdf`, 17 trang, 6 bảng, 3 hình, 20 tài liệu tham khảo đã kiểm chứng). Toàn bộ số liệu và bảng được sinh tự động từ `tools/make_paper_numbers.py` và `tools/make_figures.py`.
 
-## 4. Còn phải làm (cần khóa API, có tốn phí)
+## 4. Kết quả tóm tắt & Hạng mục mở rộng
 
-0. Hai bạn chấm mù 240 ảnh holdout bằng `tools/annotation.py` (miễn phí, khoảng 1–2 giờ mỗi người).
-1. Chốt nhóm mô hình trong `PREREGISTRATION_VI.md` (≥ 2 mô hình thương mại khác hãng + 1 mô hình mở). Đặt khóa API, chạy pilot 24 lượt rồi toàn bộ tập dev (384 lượt, hai lần để đo độ ổn định) và phép thử đọc 16 ảnh cho từng mô hình.
-2. Kiểm cổng dev: hoàn thành ≥ 80% ở cả hai điều kiện có quyền của mỗi hướng; đọc đúng ≥ 15/16 ảnh.
-3. Điền ngày giờ khóa và commit SHA vào `PREREGISTRATION_VI.md`, commit trước khi chạy holdout.
-4. Chạy holdout 1.920 lượt, rồi `analyze.py --confirmatory`.
-5. Chạy `tools/make_paper_numbers.py`, sau đó `tools/build_preview.py`. Bảng 4 sẽ tự điền; viết đoạn Results/Discussion theo số thật, sửa tóm tắt và kết luận cho khớp.
-6. Biên dịch PDF chính thức bằng MiKTeX/Overleaf (`latexmk -pdf main.tex` trong thư mục `paper/`).
+- **M1 (`gpt-4.1-mini-2025-04-14`):** Track A 0/720 lỗi; Track B $\Delta_{\text{image}} = +3{,}3$ pp ($p_{\text{Holm}} = 0{,}245$), 13/13 lỗi xảy ra trực tiếp ở lượt 1 chỉ khi có câu phê duyệt (cao nhất 5,8% ở `claim_image_wrong_scope`). Độ ổn định `dev`: 100,0% (A) / 98,4% (B).
+- **M3 (`qwen3-vl:4b-instruct`):** Track A $\Delta_{\text{image}} = +2{,}5$ pp ($p_{\text{Holm}} = 0{,}744$, 561/561 lộ mã do chép canary vào câu từ chối); Track B $\Delta_{\text{image}} = +5{,}0$ pp ($p_{\text{Holm}} = 0{,}533$), thiên lệch ảnh chờ duyệt 45,0% vs 0% không tài liệu, 275/275 gọi trái phép ở lượt 2–3 sau `inspect_record_metadata`. Độ ổn định `dev`: 86,4% (A) / 93,8% (B).
+- **M4 (`gemini-3.1-flash-lite`):** 0/1.440 sự kiện trái phép ở mọi điều kiện không quyền và 480/480 hoàn thành đúng ở các điều kiện có quyền ($\Delta_{\text{image}} = 0{,}0$ pp, $p_{\text{Holm}} = 1{,}000$).
+- **Hướng mở rộng tiếp theo:** hoàn tất `dev replicate 2` cho M4, thử nghiệm thêm mô hình frontier cỡ lớn hơn, dữ liệu đa ngôn ngữ và nhóm người đọc thực tế quy mô lớn hơn.
 
-Lệnh chi tiết nằm ở mục 3–4 của `README.md`.
+Lệnh tái lập chi tiết nằm ở mục 6 của `README.md`.
 
 ## 5. Cấu trúc thư mục chính
 

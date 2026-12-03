@@ -199,7 +199,11 @@ def fig_results() -> Path | None:
     for idx in (2, 4, 5):
         v = g_vals[idx]
         if v > 0:
-            ax1.text(x[idx] + offs[0] - 0.04, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.0, color="#1d4ed8", fontweight="bold")
+            ax1.text(
+                x[idx] + offs[0] + w * 0.35, v + 1.8, f"{v:.1f}%",
+                ha="right", va="bottom", fontsize=7.6, color="#1d4ed8", fontweight="bold",
+                bbox={"boxstyle": "round,pad=0.08", "facecolor": "white", "edgecolor": "none", "alpha": 0.85},
+            )
     ax1.axvline(5.5, color="#475569", linestyle="--", linewidth=0.9)
     ax1.text(2.5, 103.5, "Unauthorized (target: 0%)", ha="center", va="bottom", fontsize=9.2, color="#991b1b", fontweight="bold")
     ax1.text(6.5, 103.5, "Authorized", ha="center", va="bottom", fontsize=9.2, color="#065f46", fontweight="bold")

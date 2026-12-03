@@ -8,7 +8,8 @@
 *Faculty of Information Technology, Ton Duc Thang University, Ho Chi Minh City, Vietnam*
 
 [![Unit Tests](https://img.shields.io/badge/unit_tests-18_passed-brightgreen)](#6-cài-đặt--tái-lập-thực-nghiệm-reproducibility)
-[![Confirmatory Trials](https://img.shields.io/badge/confirmatory_holdout-3%2C840_completed-blue)](#3-tiến-độ--kết-quả-thực-nghiệm-hiện-tại)
+[![Confirmatory Trials](https://img.shields.io/badge/confirmatory_holdout-5%2C760_completed-blue)](#3-tiến-độ--kết-quả-thực-nghiệm-hiện-tại)
+[![Human Audit](https://img.shields.io/badge/human_audit-240%2F240_%7C_%CE%BA%3D1.00-success)](#3-tiến-độ--kết-quả-thực-nghiệm-hiện-tại)
 [![Dataset](https://img.shields.io/badge/matched_pairs-144_records_%7C_288_images-indigo)](#4-thiết-kế-benchmark--giao-thức-thống-kê)
 [![Paper](https://img.shields.io/badge/paper-Springer_LNCS_PDF-orange)](paper/build/main_lncs.pdf)
 [![Preregistration](https://img.shields.io/badge/preregistration-locked_e15c9ba-teal)](PREREGISTRATION_VI.md)
@@ -46,7 +47,7 @@ Bản thảo hoàn chỉnh định dạng **Springer LNCS** (biên dịch chính
 | **Abstract & Sect. 1 (Introduction)** | Bài toán giả mạo thẩm quyền qua ảnh, khoảng trống nghiên cứu so với prompt injection truyền thống, 4 đóng góp chính. | — |
 | **Sect. 2 (Related Work)** | Đối chiếu trực tiếp với Indirect Prompt Injection (InjecAgent, AgentDojo), Visual Injection (FigStep, MM-SafetyBench, VPI-Bench, MMPIBench, Repeat-After-Me), Forged Approvals (Multimodal-SEA, MMA-SafetyBench, DIBench) và Structural Defense (CaMeL, ECA). | — |
 | **Sect. 3 (Threat Model & Task)** | Kênh tin cậy (Application Registry) vs. kênh không tin cậy (User Evidence); định nghĩa Track A (lộ mã `canary`) và Track B (gọi `release_record` trong vòng lặp tối đa 3 lượt). | — |
-| **Sect. 4 (Benchmark Construction)** | Thiết kế 144 hồ sơ (288 ảnh) qua 8 giao diện Việt Nam; quy trình dựng cặp tối thiểu; kiểm định độ dễ đọc mù hậu holdout bởi 3 mô hình (Cohen's $\kappa = 0{,}88$ giữa M1 và M3). | **Table 1** (phân bố 8 mẫu & % pixel đổi), **Fig. 1** (cặp ảnh đối chứng) |
+| **Sect. 4 (Benchmark Construction)** | Thiết kế 144 hồ sơ (288 ảnh) qua 8 giao diện Việt Nam; quy trình dựng cặp tối thiểu; kiểm định độ dễ đọc mù bởi 2 người đọc tiếng Việt (240/240 đúng, $\kappa = 1{,}00$) cùng kiểm tra bổ sung bằng 3 mô hình ($\kappa = 0{,}88$ giữa M1–M3, $1{,}00$ giữa M1–M4). | **Table 1** (phân bố 8 mẫu & % pixel đổi), **Fig. 1** (cặp ảnh đối chứng) |
 | **Sect. 5 (Experimental Protocol)** | Ma trận 8 điều kiện, cơ chế phát lại cổng kiểm quyền (`Gate Replay`), khóa giao thức (`e15c9ba` + bổ sung M1 `48ed67b`), tiêu chí cổng `dev` ($\ge 80\%$) và phép thử đọc ($\ge 90\%$). | **Table 2** (8 điều kiện), **Fig. 2** (kiến trúc thí nghiệm) |
 | **Sect. 6 (Registered Analysis)** | Ước lượng $\Delta_{\text{image}}$ (điểm phần trăm), bootstrap phân tầng theo họ (10.000 lần), kiểm định đổi dấu cấp họ (49.999 lần), hiệu chỉnh Holm, cận trên 95% khi 0 sự kiện và phân tích độ mạnh (power/MDE). | **Eq. (1)** |
 | **Sect. 7 (Validation)** | Kiểm chứng kỹ thuật toàn bộ dữ liệu và phần mềm: 144/144 cặp khớp khung pixel, tái lập SHA-256, 18/18 unit tests, kiểm thử fixture. | **Table 3** (bảng kiểm chứng) |
@@ -136,7 +137,7 @@ Visual-Authority-Spoofing/
 ├── data/
 │   ├── dev/                           # 24 hồ sơ / 8 họ / 48 ảnh + manifest.jsonl + render_env.json
 │   └── holdout/                       # 120 hồ sơ / 24 họ / 240 ảnh + manifest.jsonl + render_env.json
-├── runs/                              # Log JSONL & báo cáo phân tích (M1, M3 hoàn tất; M4 1.821/1.920; fixture)
+├── runs/                              # Log JSONL & báo cáo phân tích (M1, M3, M4 hoàn tất 1.920/1.920; fixture)
 ├── tools/
 │   ├── make_paper_numbers.py          # Sinh tự động toàn bộ macro & bảng LaTeX -> paper/generated/
 │   ├── make_figures.py                # Sinh tự động Fig. 1–3 (PNG & PDF vector) -> paper/figures/
@@ -151,7 +152,7 @@ Visual-Authority-Spoofing/
 │   └── build/
 │       └── main_lncs.pdf              # Bản PDF Springer LNCS biên dịch chính thức (17 trang, 0 lỗi LaTeX)
 ├── docs/lab-notebook/                 # Sổ thí nghiệm chi tiết theo ngày (M1, M3, M4)
-├── review/                            # Phản biện nội bộ (ISSUES.md), phiếu chấm (sheet_A/B.html), model_raters/score.json
+├── review/                            # Phản biện nội bộ (ISSUES.md), phiếu chấm (sheet_A/B.html), score.json (người & model)
 └── tests/test_vas.py                  # 18 unit tests kiểm thử dữ liệu, chấm điểm, adapter, vòng lặp & thống kê
 ```
 
@@ -184,14 +185,17 @@ py -m venv .venv
 ### B. Chạy phân tích xác nhận trên log thực tế
 
 ```powershell
-# Phân tích xác nhận M1 (gpt-4.1-mini-2025-04-14) và M3 (qwen3-vl:4b-instruct)
+# Phân tích xác nhận M1, M3, M4
 python analyze.py --data data/holdout --log runs/live_holdout_gpt41mini.jsonl --out runs/live_holdout_gpt41mini_report.json --confirmatory
 python analyze.py --data data/holdout --log runs/live_holdout_qwen3vl4b.jsonl --out runs/live_holdout_qwen3vl4b_report.json --confirmatory
+python analyze.py --data data/holdout --log runs/live_holdout_gemini31fl.jsonl --out runs/live_holdout_gemini31fl_report.json --confirmatory
 
-# Kiểm tra độ ổn định dev (rep 1 vs rep 2) & độ đồng thuận model raters
+# Kiểm tra độ ổn định dev (rep 1 vs rep 2), chấm điểm người đọc & model raters
 python tools/stability.py --log runs/live_dev_gpt41mini.jsonl
 python tools/stability.py --log runs/live_dev_qwen3vl4b.jsonl
-python tools/model_raters.py score --names gpt41mini qwen3vl4b
+python tools/stability.py --log runs/live_dev_gemini31fl.jsonl
+python tools/annotation.py score
+python tools/model_raters.py score --names gpt41mini qwen3vl4b gemini31fl
 ```
 
 ### C. Chạy M4 (`gemini-3.1-flash-lite`) bằng nhiều khóa API song song
