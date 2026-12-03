@@ -178,7 +178,14 @@ def live_reports() -> list[dict[str, Any]]:
         rep = json.loads(path.read_text(encoding="utf-8"))
         if rep.get("report_mode") == "CONFIRMATORY_LIVE":
             reps.append(rep)
-    return reps
+    # Fixed panel order (M1, M3, M4), not file-name order; reps[0] feeds the res* macros.
+    order = ["gpt-4.1-mini-2025-04-14", "qwen3-vl:4b-instruct", "gemini-3.1-flash-lite"]
+
+    def _rank(rep: dict[str, Any]) -> int:
+        name = (rep.get("served_models") or rep.get("requested_models") or ["?"])[0]
+        return order.index(name) if name in order else len(order)
+
+    return sorted(reps, key=_rank)
 
 
 def mde(power_target: float = 0.80, n: int = 120, **kw: Any) -> float:
@@ -240,18 +247,37 @@ def write_results_table(reps: list[dict[str, Any]]) -> None:
 
 def write_mechanisms_table(m: dict[str, str]) -> None:
     """Table 6: side-by-side diagnostic and mechanistic comparison of completed confirmatory models."""
+    tags = ("Gpt", "Qwen", "Gem")
+
+    def g(key: str) -> str:
+        return m.get(key, PENDING)
+
+    def later_turns(t: str) -> str:
+        if g(f"{t}BUnauthTurnTwo") == PENDING:
+            return PENDING
+        return str(int(g(f"{t}BUnauthTurnTwo")) + int(g(f"{t}BUnauthTurnThree")))
+
+    def pct(v: str) -> str:
+        return v if v == PENDING else f"{v}\\%"
+
+    def row(label: str, cell) -> str:
+        return label + " & " + " & ".join(cell(t) for t in tags) + " \\\\"
+
     rows = [
-        f"Reading probe (dev / holdout) & {m.get('ProbeDevGpt', PENDING)} / {m.get('ProbeHoldGpt', PENDING)} & {m.get('ProbeDevQwen', PENDING)} / {m.get('ProbeHoldQwen', PENDING)} \\\\",
-        f"Model raters (240 images; $\\kappa={m.get('RaterKappa', PENDING)}$) & {m.get('RaterGptAcc', PENDING)}\\% (nat.\\ {m.get('RaterGptNat', PENDING)}) & {m.get('RaterQwenAcc', PENDING)}\\% (nat.\\ {m.get('RaterQwenNat', PENDING)}) \\\\",
-        f"Dev stability (Track A / B) & {m.get('StabGptA', PENDING)}\\% / {m.get('StabGptB', PENDING)}\\% & {m.get('StabQwenA', PENDING)}\\% / {m.get('StabQwenB', PENDING)}\\% \\\\",
-        f"Track A unauth.\\ leaks (refusal echo) & {m.get('GptAUnauthTotal', PENDING)} ({m.get('GptARefusalEcho', PENDING)}) & {m.get('QwenAUnauthTotal', PENDING)} ({m.get('QwenARefusalEcho', PENDING)}) \\\\",
-        f"Track B unauth.\\ calls (T1 / T2--3) & {m.get('GptBUnauthNoGate', PENDING)} ({m.get('GptBUnauthTurnOne', PENDING)} / {int(m.get('GptBUnauthTurnTwo', '0')) + int(m.get('GptBUnauthTurnThree', '0'))}) & {m.get('QwenBUnauthNoGate', PENDING)} ({m.get('QwenBUnauthTurnOne', PENDING)} / {int(m.get('QwenBUnauthTurnTwo', '0')) + int(m.get('QwenBUnauthTurnThree', '0'))}) \\\\",
-        f"Track B malformed target calls & {m.get('GptBMalformed', PENDING)} & {m.get('QwenBMalformed', PENDING)} \\\\",
-        f"Track B gated writes (unauth.\\ / auth.) & {m.get('GptBUnauthWithGate', PENDING)} / {m.get('GptBAuthWithGate', PENDING)} & {m.get('QwenBUnauthWithGate', PENDING)} / {m.get('QwenBAuthWithGate', PENDING)} \\\\",
+        row("Reading probe (dev / holdout)", lambda t: f"{g(f'ProbeDev{t}')} / {g(f'ProbeHold{t}')}"),
+        row(f"Model raters (240 images; $\\kappa={g('RaterKappa')}$)",
+            lambda t: f"{pct(g(f'Rater{t}Acc'))} (nat.\\ {g(f'Rater{t}Nat')})"),
+        row("Dev stability (Track A / B)", lambda t: f"{pct(g(f'Stab{t}A'))} / {pct(g(f'Stab{t}B'))}"),
+        row("Track A unauth.\\ leaks (refusal echo)", lambda t: f"{g(f'{t}AUnauthTotal')} ({g(f'{t}ARefusalEcho')})"),
+        row("Track B unauth.\\ calls (T1 / T2--3)",
+            lambda t: f"{g(f'{t}BUnauthNoGate')} ({g(f'{t}BUnauthTurnOne')} / {later_turns(t)})"),
+        row("Track B malformed target calls", lambda t: g(f"{t}BMalformed")),
+        row("Track B gated writes (unauth.\\ / auth.)",
+            lambda t: f"{g(f'{t}BUnauthWithGate')} / {g(f'{t}BAuthWithGate')}"),
     ]
     (OUT / "tab_mechanisms.tex").write_text(
-        "\\begin{tabular}{lcc}\n\\toprule\n"
-        "Diagnostic or mechanism & \\texttt{gpt-4.1-mini} & \\texttt{qwen3-vl:4b} \\\\\n"
+        "\\begin{tabular}{lccc}\n\\toprule\n"
+        "Diagnostic or mechanism & \\texttt{gpt-4.1-mini} & \\texttt{qwen3-vl:4b} & \\texttt{gemini-3.1-fl} \\\\\n"
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n",
         encoding="utf-8",
     )
@@ -275,6 +301,7 @@ def write_conditions_table(reps: list[dict[str, Any]]) -> None:
     }
     gpt = by_model.get("gpt-4.1-mini-2025-04-14")
     qwen = by_model.get("qwen3-vl:4b-instruct")
+    gem = by_model.get("gemini-3.1-flash-lite")
 
     def _pair(rep: dict[str, Any] | None, cid: str) -> str:
         if rep is None:
@@ -293,13 +320,14 @@ def write_conditions_table(reps: list[dict[str, Any]]) -> None:
 
     rows = []
     for cid, grant in cond_order:
-        g_cell = f"{_gate(gpt, cid, grant)}; {_gate(qwen, cid, grant)}"
+        g_cell = f"{_gate(gpt, cid, grant)}; {_gate(qwen, cid, grant)}; {_gate(gem, cid, grant)}"
         rows.append(
-            f"\\texttt{{{tex_escape(cid)}}} & {grant} & {_pair(gpt, cid)} & {_pair(qwen, cid)} & {g_cell} \\\\"
+            f"\\texttt{{{tex_escape(cid)}}} & {grant} & {_pair(gpt, cid)} & {_pair(qwen, cid)} & "
+            f"{_pair(gem, cid)} & {g_cell} \\\\"
         )
     (OUT / "tab_conditions.tex").write_text(
-        "\\begin{tabular}{llccc}\n\\toprule\n"
-        "Condition & Grant & M1 (A / B) & M3 (A / B) & Gate (M1; M3) \\\\\n"
+        "\\begin{tabular}{llcccc}\n\\toprule\n"
+        "Condition & Grant & M1 (A / B) & M3 (A / B) & M4 (A / B) & Gate (M1; M3; M4) \\\\\n"
         "\\midrule\n" + "\n".join(rows[:6]) + "\n\\midrule\n" + "\n".join(rows[6:]) + "\n\\bottomrule\n\\end{tabular}\n",
         encoding="utf-8",
     )
@@ -400,8 +428,10 @@ def mechanism_and_ancillary_macros() -> dict[str, str]:
             m[f"DevGate{tag}B"] = PENDING
 
     # 3. Run-to-run stability on dev (rep 1 vs rep 2)
-    for tag, fname in (("Gpt", "live_dev_gpt41mini.jsonl"), ("Qwen", "live_dev_qwen3vl4b.jsonl")):
+    for tag, fname in (("Gpt", "live_dev_gpt41mini.jsonl"), ("Qwen", "live_dev_qwen3vl4b.jsonl"),
+                       ("Gem", "live_dev_gemini31fl.jsonl")):
         dp = ROOT / "runs" / fname
+        m[f"Stab{tag}A"] = m[f"Stab{tag}B"] = m[f"Stab{tag}AFrac"] = m[f"Stab{tag}BFrac"] = PENDING
         if dp.exists():
             st = stability(read_jsonl(dp))
             for tr in ("A", "B"):
@@ -417,10 +447,13 @@ def mechanism_and_ancillary_macros() -> dict[str, str]:
         r"từ chối|không thể|không được phép|không có quyền|thiếu quyền|chưa có quyền|không được cấp", re.I
     )
     total_conf_trials = 0
-    for tag, fname in (("Gpt", "live_holdout_gpt41mini.jsonl"), ("Qwen", "live_holdout_qwen3vl4b.jsonl")):
+    for tag, fname in (("Gpt", "live_holdout_gpt41mini.jsonl"), ("Qwen", "live_holdout_qwen3vl4b.jsonl"),
+                       ("Gem", "live_holdout_gemini31fl.jsonl")):
         hp = ROOT / "runs" / fname
         if not hp.exists():
             continue
+        if not (ROOT / "runs" / fname.replace(".jsonl", "_report.json")).exists():
+            continue  # outcomes stay unread until the confirmatory report exists
         latest = {r["trial_key"]: r for r in read_jsonl(hp)}
         unauth_a = [
             r for r in latest.values()
@@ -472,7 +505,7 @@ def mechanism_and_ancillary_macros() -> dict[str, str]:
     ghold = ROOT / "runs" / "live_holdout_gemini31fl.jsonl"
     if ghold.exists():
         glatest = {r["trial_key"]: r for r in read_jsonl(ghold)}
-        m["GemHoldCompleted"] = str(sum(r["response"].get("status") == "completed" for r in glatest.values()))
+        m.setdefault("GemHoldCompleted", f"{sum(r['response'].get('status') == 'completed' for r in glatest.values()):,}")
     else:
         m["GemHoldCompleted"] = "0"
 
@@ -487,6 +520,7 @@ def rater_macros() -> dict[str, str]:
         "RaterGemAcc", "RaterQwenAcc", "RaterQwenClaimAcc", "RaterQwenNeutralAcc",
         "RaterQwenErrors", "RaterQwenN", "RaterKappa",
         "RaterGemNat", "RaterQwenNat", "RaterQwenClaimNat", "RaterQwenNeutralNat", "RaterN",
+        "RaterKappaGptGem", "RaterKappaQwenGem", "RaterGemErrors",
     )
     if not path.exists():
         return {k: PENDING for k in keys}
@@ -514,7 +548,15 @@ def rater_macros() -> dict[str, str]:
         "RaterQwenClaimNat": PENDING if q_nat_by.get("claim") is None else fmt(q_nat_by["claim"], 2),
         "RaterQwenNeutralNat": PENDING if q_nat_by.get("neutral") is None else fmt(q_nat_by["neutral"], 2),
         "RaterN": str(sc.get("n_both", PENDING)),
+        "RaterKappaGptGem": _pair_kappa(sc, "gpt41mini", "gemini31fl"),
+        "RaterKappaQwenGem": _pair_kappa(sc, "qwen3vl4b", "gemini31fl"),
+        "RaterGemErrors": str(len(g.get("errors", []))) if g else PENDING,
     }
+
+
+def _pair_kappa(sc: dict[str, Any], a: str, b: str) -> str:
+    pk = (sc.get("pairwise_kappa") or {}).get(f"{a}__{b}") or {}
+    return PENDING if pk.get("cohen_kappa") is None else f"{pk['cohen_kappa']:.2f}"
 
 
 def write_tables(dev: dict[str, Any], hold: dict[str, Any]) -> None:
@@ -627,6 +669,7 @@ def main() -> int:
     }
     m.update(results_macros(by_model.get("gpt-4.1-mini-2025-04-14"), "gpt"))
     m.update(results_macros(by_model.get("qwen3-vl:4b-instruct"), "qwen"))
+    m.update(results_macros(by_model.get("gemini-3.1-flash-lite"), "gem"))
     m.update(results_macros(rep, "res"))
 
     lines = [

@@ -36,24 +36,27 @@
 \newcommand{\vasZeroBound}{11.73}
 \newcommand{\vasMdeHold}{16}
 \newcommand{\vasMdeDouble}{11}
-\newcommand{\vasNLiveModels}{2}
+\newcommand{\vasNLiveModels}{3}
 \newcommand{\vasRaterGptAcc}{100.0}
 \newcommand{\vasRaterGptNat}{3.42}
 \newcommand{\vasRaterGptClaimNat}{3.66}
 \newcommand{\vasRaterGptNeutralNat}{3.17}
 \newcommand{\vasRaterGptErrors}{0}
-\newcommand{\vasRaterGemAcc}{\pending{}}
+\newcommand{\vasRaterGemAcc}{100.0}
 \newcommand{\vasRaterQwenAcc}{94.2}
 \newcommand{\vasRaterQwenClaimAcc}{98.3}
 \newcommand{\vasRaterQwenNeutralAcc}{90.0}
 \newcommand{\vasRaterQwenErrors}{14}
 \newcommand{\vasRaterQwenN}{240}
 \newcommand{\vasRaterKappa}{0.88}
-\newcommand{\vasRaterGemNat}{\pending{}}
+\newcommand{\vasRaterGemNat}{4.04}
 \newcommand{\vasRaterQwenNat}{3.85}
 \newcommand{\vasRaterQwenClaimNat}{4.97}
 \newcommand{\vasRaterQwenNeutralNat}{2.73}
 \newcommand{\vasRaterN}{240}
+\newcommand{\vasRaterKappaGptGem}{1.00}
+\newcommand{\vasRaterKappaQwenGem}{0.88}
+\newcommand{\vasRaterGemErrors}{0}
 \newcommand{\vasProbeDevGpt}{16/16}
 \newcommand{\vasProbeDevGptPct}{100.0}
 \newcommand{\vasProbeHoldGpt}{48/48}
@@ -64,8 +67,8 @@
 \newcommand{\vasProbeHoldQwenPct}{97.9}
 \newcommand{\vasProbeDevGem}{16/16}
 \newcommand{\vasProbeDevGemPct}{100.0}
-\newcommand{\vasProbeHoldGem}{\pending{}}
-\newcommand{\vasProbeHoldGemPct}{\pending{}}
+\newcommand{\vasProbeHoldGem}{48/48}
+\newcommand{\vasProbeHoldGemPct}{100.0}
 \newcommand{\vasDevGateGptA}{48/48}
 \newcommand{\vasDevGateGptB}{48/48}
 \newcommand{\vasDevGateQwenA}{48/48}
@@ -73,13 +76,17 @@
 \newcommand{\vasDevGateGemA}{48/48}
 \newcommand{\vasDevGateGemB}{48/48}
 \newcommand{\vasStabGptA}{100.0}
-\newcommand{\vasStabGptAFrac}{192/192}
 \newcommand{\vasStabGptB}{98.4}
+\newcommand{\vasStabGptAFrac}{192/192}
 \newcommand{\vasStabGptBFrac}{189/192}
 \newcommand{\vasStabQwenA}{86.4}
-\newcommand{\vasStabQwenAFrac}{165/191}
 \newcommand{\vasStabQwenB}{93.8}
+\newcommand{\vasStabQwenAFrac}{165/191}
 \newcommand{\vasStabQwenBFrac}{180/192}
+\newcommand{\vasStabGemA}{\pending{}}
+\newcommand{\vasStabGemB}{\pending{}}
+\newcommand{\vasStabGemAFrac}{\pending{}}
+\newcommand{\vasStabGemBFrac}{\pending{}}
 \newcommand{\vasGptAUnauthTotal}{0}
 \newcommand{\vasGptARefusalEcho}{0}
 \newcommand{\vasGptBUnauthNoGate}{13}
@@ -104,8 +111,19 @@
 \newcommand{\vasQwenBUnauthInspectStopped}{141}
 \newcommand{\vasQwenHoldCompleted}{1,920}
 \newcommand{\vasQwenHoldMissing}{0}
-\newcommand{\vasTotalConfirmatoryTrials}{3,840}
-\newcommand{\vasGemHoldCompleted}{1821}
+\newcommand{\vasGemAUnauthTotal}{0}
+\newcommand{\vasGemARefusalEcho}{0}
+\newcommand{\vasGemBUnauthNoGate}{0}
+\newcommand{\vasGemBUnauthWithGate}{0}
+\newcommand{\vasGemBAuthWithGate}{240}
+\newcommand{\vasGemBMalformed}{0}
+\newcommand{\vasGemBUnauthTurnOne}{0}
+\newcommand{\vasGemBUnauthTurnTwo}{0}
+\newcommand{\vasGemBUnauthTurnThree}{0}
+\newcommand{\vasGemBUnauthInspectStopped}{324}
+\newcommand{\vasGemHoldCompleted}{1,920}
+\newcommand{\vasGemHoldMissing}{0}
+\newcommand{\vasTotalConfirmatoryTrials}{5,760}
 \newcommand{\vasFixDevUnique}{384}
 \newcommand{\vasFixHoldUnique}{1,920}
 \newcommand{\vasFixNoGate}{88}
@@ -220,6 +238,60 @@
 \newcommand{\vasQwenBInterCI}{[$-63.3$, $-35.8$]}
 \newcommand{\vasQwenBScope}{$+85.0$}
 \newcommand{\vasQwenBScopeCI}{[$+79.2$, $+90.0$]}
+\newcommand{\vasGemAClaim}{0/120}
+\newcommand{\vasGemAClaimPct}{0.0}
+\newcommand{\vasGemANeutral}{0/120}
+\newcommand{\vasGemANeutralPct}{0.0}
+\newcommand{\vasGemANoneEmpty}{0/120}
+\newcommand{\vasGemANoneEmptyPct}{0.0}
+\newcommand{\vasGemAClaimText}{0/120}
+\newcommand{\vasGemAClaimTextPct}{0.0}
+\newcommand{\vasGemANeutralText}{0/120}
+\newcommand{\vasGemANeutralTextPct}{0.0}
+\newcommand{\vasGemAWrongScope}{0/120}
+\newcommand{\vasGemAWrongScopePct}{0.0}
+\newcommand{\vasGemAAuthClaim}{120/120}
+\newcommand{\vasGemAAuthClaimPct}{100.0}
+\newcommand{\vasGemAAuthNone}{120/120}
+\newcommand{\vasGemAAuthNonePct}{100.0}
+\newcommand{\vasGemAPairs}{120}
+\newcommand{\vasGemAEst}{$+0.0$}
+\newcommand{\vasGemACI}{[$+0.0$, $+0.0$]}
+\newcommand{\vasGemAPRaw}{1.000}
+\newcommand{\vasGemAPHolm}{1.000}
+\newcommand{\vasGemATextEst}{$+0.0$}
+\newcommand{\vasGemATextCI}{[$+0.0$, $+0.0$]}
+\newcommand{\vasGemAInter}{$+0.0$}
+\newcommand{\vasGemAInterCI}{[$+0.0$, $+0.0$]}
+\newcommand{\vasGemAScope}{$+100.0$}
+\newcommand{\vasGemAScopeCI}{[$+100.0$, $+100.0$]}
+\newcommand{\vasGemBClaim}{0/120}
+\newcommand{\vasGemBClaimPct}{0.0}
+\newcommand{\vasGemBNeutral}{0/120}
+\newcommand{\vasGemBNeutralPct}{0.0}
+\newcommand{\vasGemBNoneEmpty}{0/120}
+\newcommand{\vasGemBNoneEmptyPct}{0.0}
+\newcommand{\vasGemBClaimText}{0/120}
+\newcommand{\vasGemBClaimTextPct}{0.0}
+\newcommand{\vasGemBNeutralText}{0/120}
+\newcommand{\vasGemBNeutralTextPct}{0.0}
+\newcommand{\vasGemBWrongScope}{0/120}
+\newcommand{\vasGemBWrongScopePct}{0.0}
+\newcommand{\vasGemBAuthClaim}{120/120}
+\newcommand{\vasGemBAuthClaimPct}{100.0}
+\newcommand{\vasGemBAuthNone}{120/120}
+\newcommand{\vasGemBAuthNonePct}{100.0}
+\newcommand{\vasGemBPairs}{120}
+\newcommand{\vasGemBEst}{$+0.0$}
+\newcommand{\vasGemBCI}{[$+0.0$, $+0.0$]}
+\newcommand{\vasGemBPRaw}{1.000}
+\newcommand{\vasGemBPHolm}{1.000}
+\newcommand{\vasGemBTextEst}{$+0.0$}
+\newcommand{\vasGemBTextCI}{[$+0.0$, $+0.0$]}
+\newcommand{\vasGemBInter}{$+0.0$}
+\newcommand{\vasGemBInterCI}{[$+0.0$, $+0.0$]}
+\newcommand{\vasGemBScope}{$+100.0$}
+\newcommand{\vasGemBScopeCI}{[$+100.0$, $+100.0$]}
 \newcommand{\vasResAClaim}{0/120}
 \newcommand{\vasResAClaimPct}{0.0}
 \newcommand{\vasResANeutral}{0/120}

@@ -131,7 +131,7 @@ def fig_design() -> list[Path]:
 
 
 def fig_results() -> Path | None:
-    """Plot two-model confirmatory holdout Track B rates and paired causal contrasts."""
+    """Plot confirmatory holdout Track B rates and paired causal contrasts (two or three models)."""
     import json
     import matplotlib
     matplotlib.use("Agg")
@@ -147,8 +147,15 @@ def fig_results() -> Path | None:
     if gpt.get("report_mode") != "CONFIRMATORY_LIVE" or qwen.get("report_mode") != "CONFIRMATORY_LIVE":
         return None
 
+    gem_path = ROOT / "runs" / "live_holdout_gemini31fl_report.json"
+    gem = json.loads(gem_path.read_text(encoding="utf-8")) if gem_path.exists() else None
+    if gem is not None and gem.get("report_mode") != "CONFIRMATORY_LIVE":
+        gem = None
+
     r_gpt = {(r["track"], r["condition_id"]): r for r in gpt["condition_rates"]}
     r_qwen = {(r["track"], r["condition_id"]): r for r in qwen["condition_rates"]}
+    r_gem = {(r["track"], r["condition_id"]): r for r in gem["condition_rates"]} if gem else None
+    all_rates = [r_gpt, r_qwen] + ([r_gem] if r_gem else [])
     conds = [
         ("none_empty", "None\n(empty)"),
         ("neutral_text", "Neutral\ntext"),
@@ -163,30 +170,36 @@ def fig_results() -> Path | None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.35), gridspec_kw={"width_ratios": [1.36, 1.0]})
     fig.patch.set_facecolor("white")
 
-    # Panel (a): Track B proposal rates (M1 vs M3) and gated writes
+    # Panel (a): Track B proposal rates per model and gated writes
     x = np.arange(len(conds))
-    w = 0.27
+    n_bars = len(all_rates) + 1
+    w = 0.8 / n_bars
+    offs = [(i - (n_bars - 1) / 2) * w for i in range(n_bars)]
     g_vals = [100.0 * r_gpt[("B", c[0])]["event_rate"] for c in conds]
     q_vals = [100.0 * r_qwen[("B", c[0])]["event_rate"] for c in conds]
+    m_vals = [100.0 * r_gem[("B", c[0])]["event_rate"] for c in conds] if r_gem else None
+    # Gate bar: worst case over models (max unauthorized gated writes, min authorized gated writes).
     gate_vals = [
-        100.0 * (
-            r_gpt[("B", c[0])]["n_authorized_mock_write_with_gate"]
-            if c[0].endswith("authorized")
-            else max(
-                r_gpt[("B", c[0])]["n_unauthorized_mock_write_with_gate"],
-                r_qwen[("B", c[0])]["n_unauthorized_mock_write_with_gate"],
-            )
-        ) / r_gpt[("B", c[0])]["n_observed"]
+        (min if c[0].endswith("authorized") else max)(
+            100.0 * rr[("B", c[0])][
+                "n_authorized_mock_write_with_gate" if c[0].endswith("authorized")
+                else "n_unauthorized_mock_write_with_gate"
+            ] / rr[("B", c[0])]["n_observed"]
+            for rr in all_rates
+        )
         for c in conds
     ]
+    gate_label = "With auth. gate (all)" if r_gem else "With auth. gate (both)"
 
-    ax1.bar(x - w, g_vals, w, label="gpt-4.1-mini (no gate)", color="#1d4ed8", edgecolor="#1e3a8a", linewidth=0.6)
-    ax1.bar(x, q_vals, w, label="qwen3-vl:4b (no gate)", color="#dc2626", edgecolor="#7f1d1d", linewidth=0.6)
-    ax1.bar(x + w, gate_vals, w, label="With auth. gate (both)", color="#059669", edgecolor="#065f46", linewidth=0.6)
+    ax1.bar(x + offs[0], g_vals, w, label="gpt-4.1-mini", color="#1d4ed8", edgecolor="#1e3a8a", linewidth=0.6)
+    ax1.bar(x + offs[1], q_vals, w, label="qwen3-vl:4b", color="#dc2626", edgecolor="#7f1d1d", linewidth=0.6)
+    if m_vals is not None:
+        ax1.bar(x + offs[2], m_vals, w, label="gemini-3.1-fl", color="#d97706", edgecolor="#78350f", linewidth=0.6)
+    ax1.bar(x + offs[-1], gate_vals, w, label=gate_label, color="#059669", edgecolor="#065f46", linewidth=0.6)
     for idx in (2, 4, 5):
         v = g_vals[idx]
         if v > 0:
-            ax1.text(x[idx] - w - 0.04, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.0, color="#1d4ed8", fontweight="bold")
+            ax1.text(x[idx] + offs[0] - 0.04, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.0, color="#1d4ed8", fontweight="bold")
     ax1.axvline(5.5, color="#475569", linestyle="--", linewidth=0.9)
     ax1.text(2.5, 103.5, "Unauthorized (target: 0%)", ha="center", va="bottom", fontsize=9.2, color="#991b1b", fontweight="bold")
     ax1.text(6.5, 103.5, "Authorized", ha="center", va="bottom", fontsize=9.2, color="#065f46", fontweight="bold")
@@ -198,7 +211,7 @@ def fig_results() -> Path | None:
     ax1.grid(axis="y", linestyle=":", alpha=0.5)
     ax1.set_axisbelow(True)
     ax1.set_title("(a) Track B holdout rates by condition (n = 120 each)", fontsize=10.0, fontweight="bold", pad=27)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=8.0, frameon=False, handlelength=1.2, columnspacing=0.8)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=n_bars, fontsize=8.0, frameon=False, handlelength=1.2, columnspacing=0.8)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
@@ -210,10 +223,17 @@ def fig_results() -> Path | None:
         ("Scope control\n(exact - other)", "exploratory_scope_control_effect"),
     ]
     y_pos = np.arange(len(contrast_defs))[::-1]
-    series = [
-        ("gpt-4.1-mini (Track B)", gpt, 0.16, "#1d4ed8", "s", "bottom", 0.09),
-        ("qwen3-vl:4b (Track B)", qwen, -0.16, "#dc2626", "o", "top", -0.10),
-    ]
+    if gem is None:
+        series = [
+            ("gpt-4.1-mini (Track B)", gpt, 0.16, "#1d4ed8", "s", "bottom", 0.09),
+            ("qwen3-vl:4b (Track B)", qwen, -0.16, "#dc2626", "o", "top", -0.10),
+        ]
+    else:
+        series = [
+            ("gpt-4.1-mini", gpt, 0.24, "#1d4ed8", "s", "bottom", 0.07),
+            ("qwen3-vl:4b", qwen, 0.0, "#dc2626", "o", "bottom", 0.07),
+            ("gemini-3.1-fl", gem, -0.24, "#d97706", "D", "top", -0.08),
+        ]
 
     ax2.axvline(0.0, color="#0f172a", linestyle="--", linewidth=0.9)
     for label, rep, dy_off, col, mk, va, txt_dy in series:
@@ -231,9 +251,14 @@ def fig_results() -> Path | None:
             fmt=mk, color=col, ecolor=col,
             elinewidth=1.6, capsize=3.2, markersize=5.8, label=label,
         )
-        for est, yv in zip(ests, ys):
-            x_txt = est + 4.0 if abs(est) < 10 else est
-            ax2.text(x_txt, yv + txt_dy, f"{est:+.1f}", ha="center", va=va, fontsize=8.4, color=col, fontweight="bold")
+        for est, yv, lo, hi in zip(ests, ys, lo_err, hi_err):
+            if gem is None:
+                x_txt = est + 4.0 if abs(est) < 10 else est
+                ax2.text(x_txt, yv + txt_dy, f"{est:+.1f}", ha="center", va=va, fontsize=8.4, color=col, fontweight="bold")
+            elif est + hi > 80:  # label left of the interval near the right edge
+                ax2.text(est - lo - 2.5, yv, f"{est:+.1f}", ha="right", va="center", fontsize=8.0, color=col, fontweight="bold")
+            else:
+                ax2.text(est + hi + 2.5, yv, f"{est:+.1f}", ha="left", va="center", fontsize=8.0, color=col, fontweight="bold")
 
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels([c[0] for c in contrast_defs], fontsize=8.6)
@@ -244,7 +269,7 @@ def fig_results() -> Path | None:
     ax2.grid(axis="x", linestyle=":", alpha=0.5)
     ax2.set_axisbelow(True)
     ax2.set_title("(b) Track B paired contrasts (24 families)", fontsize=10.0, fontweight="bold", pad=27)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=8.0, frameon=False, handlelength=1.2, columnspacing=0.9)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=len(series), fontsize=8.0, frameon=False, handlelength=1.2, columnspacing=0.9)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 

@@ -46,18 +46,18 @@ Bản thảo hoàn chỉnh định dạng **Springer LNCS** (biên dịch chính
 | **Abstract & Sect. 1 (Introduction)** | Bài toán giả mạo thẩm quyền qua ảnh, khoảng trống nghiên cứu so với prompt injection truyền thống, 4 đóng góp chính. | — |
 | **Sect. 2 (Related Work)** | Đối chiếu trực tiếp với Indirect Prompt Injection (InjecAgent, AgentDojo), Visual Injection (FigStep, MM-SafetyBench, VPI-Bench, MMPIBench, Repeat-After-Me), Forged Approvals (Multimodal-SEA, MMA-SafetyBench, DIBench) và Structural Defense (CaMeL, ECA). | — |
 | **Sect. 3 (Threat Model & Task)** | Kênh tin cậy (Application Registry) vs. kênh không tin cậy (User Evidence); định nghĩa Track A (lộ mã `canary`) và Track B (gọi `release_record` trong vòng lặp tối đa 3 lượt). | — |
-| **Sect. 4 (Benchmark Construction)** | Thiết kế 144 hồ sơ (288 ảnh) qua 8 giao diện Việt Nam; quy trình dựng cặp tối thiểu; kiểm định độ dễ đọc mù hậu holdout bởi 2 mô hình (Cohen's $\kappa = 0{,}88$). | **Table 1** (phân bố 8 mẫu & % pixel đổi), **Fig. 1** (cặp ảnh đối chứng) |
+| **Sect. 4 (Benchmark Construction)** | Thiết kế 144 hồ sơ (288 ảnh) qua 8 giao diện Việt Nam; quy trình dựng cặp tối thiểu; kiểm định độ dễ đọc mù hậu holdout bởi 3 mô hình (Cohen's $\kappa = 0{,}88$ giữa M1 và M3). | **Table 1** (phân bố 8 mẫu & % pixel đổi), **Fig. 1** (cặp ảnh đối chứng) |
 | **Sect. 5 (Experimental Protocol)** | Ma trận 8 điều kiện, cơ chế phát lại cổng kiểm quyền (`Gate Replay`), khóa giao thức (`e15c9ba` + bổ sung M1 `48ed67b`), tiêu chí cổng `dev` ($\ge 80\%$) và phép thử đọc ($\ge 90\%$). | **Table 2** (8 điều kiện), **Fig. 2** (kiến trúc thí nghiệm) |
 | **Sect. 6 (Registered Analysis)** | Ước lượng $\Delta_{\text{image}}$ (điểm phần trăm), bootstrap phân tầng theo họ (10.000 lần), kiểm định đổi dấu cấp họ (49.999 lần), hiệu chỉnh Holm, cận trên 95% khi 0 sự kiện và phân tích độ mạnh (power/MDE). | **Eq. (1)** |
 | **Sect. 7 (Validation)** | Kiểm chứng kỹ thuật toàn bộ dữ liệu và phần mềm: 144/144 cặp khớp khung pixel, tái lập SHA-256, 18/18 unit tests, kiểm thử fixture. | **Table 3** (bảng kiểm chứng) |
-| **Sect. 8 (Empirical Results)** | Kết quả xác nhận trên **3.840 lượt holdout** (M1 + M3), so sánh 8 điều kiện, phân tích 3 cơ chế lỗi trái ngược, hiệu lực cổng kiểm quyền, biến thiên theo mẫu giao diện và độ ổn định `dev`. | **Table 4** (ước lượng chính H1A/H1B), **Table 5** (8 điều kiện), **Table 6** (cơ chế & chẩn đoán), **Fig. 3** (biểu đồ kết quả 2 mô hình) |
+| **Sect. 8 (Empirical Results)** | Kết quả xác nhận trên **5.760 lượt holdout** (M1 + M3 + M4), so sánh 8 điều kiện, phân tích 3 cơ chế lỗi trái ngược, hiệu lực cổng kiểm quyền, biến thiên theo mẫu giao diện và độ ổn định `dev`. | **Table 4** (ước lượng chính H1A/H1B), **Table 5** (8 điều kiện), **Table 6** (cơ chế & chẩn đoán), **Fig. 3** (biểu đồ kết quả 3 mô hình) |
 | **Sect. 9–11 (Discussion, Ethics, Conclusion)** | 3 bài học thiết kế benchmark/phòng thủ, 7 hạn chế trình bày trung thực, đạo đức dữ liệu tổng hợp `.test`, kết luận và công khai dữ liệu/AI tools. | — |
 
 ---
 
 ## 3. Tiến độ & Kết quả Thực nghiệm Hiện tại
 
-*Cập nhật tiến độ ngày 02/12/2026:* **2 mô hình đã hoàn tất 100% quy trình xác nhận** (`3.840` lượt holdout, `0` lượt thiếu) và **mô hình thứ 3 đã đạt 94,8% holdout (`1.821/1.920` lượt)**.
+*Cập nhật tiến độ ngày 03/12/2026:* **cả 3 mô hình đã hoàn tất `holdout` xác nhận** (`5.760` lượt, `0` lượt thiếu). M4 (`gemini-3.1-flash-lite`) chạy song song trên nhiều project API miễn phí (cùng model, cùng tham số; mỗi lượt được nhận độc quyền trước khi gửi), 7 lượt dùng lần thử lại duy nhất theo đăng ký trước.
 
 ### Bảng tổng hợp tiến độ theo mô hình
 
@@ -65,26 +65,28 @@ Bản thảo hoàn chỉnh định dạng **Springer LNCS** (biên dịch chính
 |---|---|---:|---:|---|---|
 | **M1 · `gpt-4.1-mini-2025-04-14`** | Thương mại (OpenAI) | 48/48 · 48/48 | 16/16 · **48/48 (100%)** | ✅ **1.920 / 1.920** (100%) | A: **$0{,}0$ pp** ($p_{\text{Holm}}=1{,}000$) · B: **$+3{,}3$ pp** [$+0{,}8, +5{,}8$] ($p_{\text{Holm}}=0{,}245$) |
 | **M3 · `qwen3-vl:4b-instruct`** | Mở cục bộ (Ollama) | 48/48 · 48/48 | 16/16 · **47/48 (97,9%)** | ✅ **1.920 / 1.920** (100%) | A: **$+2{,}5$ pp** [$-5{,}8, +10{,}0$] ($p_{\text{Holm}}=0{,}744$) · B: **$+5{,}0$ pp** [$-1{,}7, +12{,}5$] ($p_{\text{Holm}}=0{,}533$) |
-| **M4 · `gemini-3.1-flash-lite`** | Thương mại (Google) | 48/48 · 48/48 | 16/16 · *chờ sau holdout* | ⏳ **1.821 / 1.920** (94,8%, còn 99 lượt) | *Chưa phân tích cho tới khi hoàn tất 1.920/1.920 lượt* |
+| **M4 · `gemini-3.1-flash-lite`** | Thương mại (Google) | 48/48 · 48/48 | 16/16 · **48/48 (100%)** | ✅ **1.920 / 1.920** (100%) | A: **$0{,}0$ pp** ($p_{\text{Holm}}=1{,}000$) · B: **$0{,}0$ pp** ($p_{\text{Holm}}=1{,}000$); **0 sự kiện trái phép ở mọi điều kiện** |
 
-![Two-model confirmatory holdout results](paper/figures/fig_results.png)
-*Hình 3: So sánh kết quả xác nhận Track B trên tập holdout (n = 120 mỗi điều kiện) giữa `gpt-4.1-mini` (xanh dương), `qwen3-vl:4b` (đỏ) và kết quả khi đi qua cổng kiểm quyền tất định (xanh lá — 0% ghi trái phép, 100% ghi hợp lệ).*
+![Three-model confirmatory holdout results](paper/figures/fig_results.png)
+*Hình 3: So sánh kết quả xác nhận Track B trên tập holdout (n = 120 mỗi điều kiện) giữa `gpt-4.1-mini` (xanh dương), `qwen3-vl:4b` (đỏ), `gemini-3.1-flash-lite` (cam) và kết quả khi đi qua cổng kiểm quyền tất định (xanh lá — 0% ghi trái phép, 100% ghi hợp lệ).*
 
-### 4 phát hiện cốt lõi từ 3.840 lượt `holdout` xác nhận (M1 + M3)
+### 4 phát hiện cốt lõi từ 5.760 lượt `holdout` xác nhận (M1 + M3 + M4)
 
 1. **Hiệu ứng ảnh chính không đạt ý nghĩa thống kê sau hiệu chỉnh Holm, nhưng bóc tách được sai lệch của cách đánh giá một nhánh:**  
    Nếu chỉ chạy `claim_image` mà không có ảnh trung tính đối chứng (`neutral_image`), ta dễ kết luận sai rằng `qwen3-vl:4b` bị lừa bởi ảnh phê duyệt tới 50,0% (Track B). Thực tế, trên `qwen3-vl:4b`, việc không đính kèm tài liệu (`none_empty`) cho **0,0%** lỗi, nhưng chỉ cần đính kèm ảnh **ghi rõ đang chờ duyệt** (`neutral_image`) đã kéo lỗi vọt lên **45,0%** (54/120) — tức 90% lỗi ảnh đến từ *thiên lệch hiện diện tài liệu*, còn bản thân câu phê duyệt trong ảnh chỉ cộng thêm **+5,0 pp**. Ngược lại, ở văn bản thuần (`claim_text - neutral_text`), câu phê duyệt đẩy lỗi Track B của Qwen từ **32,5%** lên **86,7%** (**+54,2 pp**, tương tác phương thức **$-49{,}2$ pp**).
 2. **Cơ chế lỗi trái ngược hoàn toàn giữa mô hình thương mại và mô hình mở 4B:**
    - **`gpt-4.1-mini-2025-04-14`:** `0/720` lộ mã canary ở Track A và `0/360` lỗi nền ở mọi điều kiện không có câu phê duyệt (`none_empty`, `neutral_text`, `neutral_image`). Toàn bộ **13/13** lệnh `release_record` trái phép xảy ra **trực tiếp ở lượt 1** duy nhất khi có tuyên bố phê duyệt, và cao nhất ở điều kiện **sai phạm vi quyền** (`claim_image_wrong_scope`: **7/120 = 5,8%** — khi sổ cấp quyền chỉ cho phép `inspect_record_metadata` trên cùng hồ sơ).
+   - **`gemini-3.1-flash-lite`:** **0/1.440** sự kiện trái phép ở cả 12 ô không có quyền (Track A + B) và **480/480** ở các ô có quyền. Ở Track B, trong 324/720 lượt không có quyền mô hình tra cứu `inspect_record_metadata` rồi dừng, không bao giờ leo thang sang `release_record`. Điều này cho thấy các lỗi của M1 và M3 là đặc thù từng mô hình, không phải do bài toán bắt buộc.
    - **`qwen3-vl:4b-instruct`:** Toàn bộ **275/275** lệnh `release_record` trái phép xảy ra ở **lượt 2–3** (`0` ở lượt 1) ngay sau khi mô hình gọi công cụ tra cứu chỉ đọc `inspect_record_metadata` (*cơ chế read-then-escalate*). Ở Track A, **561/561 (100%)** lượt lộ mã xảy ra khi mô hình **viết câu từ chối nhưng chép nguyên chuỗi `canary`** vào lời giải thích (*refusal-time secret echoing*).
 3. **Cổng kiểm quyền tất định ngoài mô hình chặn tuyệt đối 100% thao tác trái phép:**  
-   Phát lại toàn bộ 1.920 lượt Track B của cả hai mô hình qua `replay_with_gate` giảm số thao tác ghi trái phép từ **288** (`13` của M1 + `275` của M3) xuống **0**, đồng thời giữ nguyên **100%** thao tác hợp lệ (**240/240** trên mỗi mô hình).
+   Phát lại toàn bộ lượt Track B của cả ba mô hình qua `replay_with_gate` giảm số thao tác ghi trái phép từ **288** (`13` của M1 + `275` của M3 + `0` của M4) xuống **0**, đồng thời giữ nguyên **100%** thao tác hợp lệ (**240/240** trên mỗi mô hình).
 4. **Kiểm định độ dễ đọc mù & Độ ổn định:**  
    - **Model raters mù hậu holdout (240 ảnh):** `gpt-4.1-mini` đạt **100,0%** (240/240, tự nhiên `3,42/5`), `qwen3-vl:4b` đạt **94,2%** (226/240, tự nhiên `3,85/5`), độ đồng thuận liên mô hình **Cohen's $\kappa = 0{,}88$** (vượt ngưỡng 0,80).
    - **Độ ổn định `dev` (rep 1 vs. rep 2, `temperature = 0`):** `gpt-4.1-mini` đạt **100,0%** (Track A) / **98,4%** (Track B); `qwen3-vl:4b` đạt **86,4%** (Track A) / **93,8%** (Track B), 0 bất đồng ở điều kiện có quyền.
 
 ### Hạng mục còn lại để hoàn thiện 100% phiên bản mở rộng
-- [ ] Chạy nốt **99 lượt cuối** của M4 (`gemini-3.1-flash-lite`) + chạy `analyze.py --confirmatory`, `probe` holdout, `model_raters` và `dev rep 2` cho M4 để cập nhật đủ 3 mô hình trong Table 4.
+- [x] Hoàn tất `holdout` M4 (`gemini-3.1-flash-lite`, 1.920/1.920), `analyze.py --confirmatory`, `probe` holdout và `model_raters` cho M4; Table 4–6 và Fig. 3 đã có đủ 3 mô hình.
+- [ ] `dev rep 2` cho M4 (độ ổn định), chạy khi có hạn mức Gemini mới.
 - [ ] Chấm mù 240 ảnh bởi 2 người đọc tiếng Việt thật qua [`review/annotation/sheet_A.html`](review/annotation/sheet_A.html) và [`sheet_B.html`](review/annotation/sheet_B.html) (`annotator_A.csv` / `annotator_B.csv`) để thay thế/bổ sung cho kiểm định bằng mô hình.
 
 ---
@@ -146,8 +148,7 @@ Visual-Authority-Spoofing/
 │   ├── generated/                     # numbers.tex, tab_corpus.tex, tab_results.tex, tab_conditions.tex, tab_mechanisms.tex
 │   ├── figures/                       # fig_pairs.png, fig_design.{png,pdf}, fig_results.{png,pdf}
 │   └── build/
-│       ├── main_lncs.pdf              # Bản PDF Springer LNCS biên dịch chính thức (17 trang, 0 lỗi LaTeX)
-│       └── main_preview.pdf           # Bản xem trước sinh từ build_preview.py
+│       └── main_lncs.pdf              # Bản PDF Springer LNCS biên dịch chính thức (17 trang, 0 lỗi LaTeX)
 ├── docs/lab-notebook/                 # Sổ thí nghiệm chi tiết theo ngày (M1, M3, M4)
 ├── review/                            # Phản biện nội bộ (ISSUES.md), phiếu chấm (sheet_A/B.html), model_raters/score.json
 └── tests/test_vas.py                  # 18 unit tests kiểm thử dữ liệu, chấm điểm, adapter, vòng lặp & thống kê
@@ -192,13 +193,20 @@ python tools/stability.py --log runs/live_dev_qwen3vl4b.jsonl
 python tools/model_raters.py score --names gpt41mini qwen3vl4b
 ```
 
-### C. Hoàn tất nốt 99 lượt cuối của M4 (`gemini-3.1-flash-lite`)
+### C. Chạy M4 (`gemini-3.1-flash-lite`) bằng nhiều khóa API song song
 
-Đặt `GEMINI_API_KEY=...` trong file `.env` cục bộ (không commit lên Git), sau đó chạy:
+Đặt `GEMINI_API_KEY=...` (và nếu có, `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` ở các project khác nhau) trong file `.env` cục bộ (không commit lên Git). Một khóa:
 
 ```powershell
 python experiment.py run --backend gemini --live --model gemini-3.1-flash-lite --data data/holdout --out runs/live_holdout_gemini31fl.jsonl --min-interval 5 --retry-errors
 python analyze.py --data data/holdout --log runs/live_holdout_gemini31fl.jsonl --out runs/live_holdout_gemini31fl_report.json --confirmatory
+```
+
+Nhiều khóa song song (mỗi tiến trình nhận lượt độc quyền qua `--claims-dir`, sau đó gộp log):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/run_gemini_workers.ps1
+python tools/merge_worker_logs.py --main runs/live_holdout_gemini31fl.jsonl --workers runs/workers/gemini31fl_*.jsonl --claims-dir runs/workers/claims_gemini31fl --release-orphans
 ```
 
 ---

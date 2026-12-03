@@ -46,6 +46,35 @@
       "S228"
     ]
   },
+  "gemini31fl": {
+    "n_labelled": 240,
+    "n_unparsed": 0,
+    "accuracy": 1.0,
+    "accuracy_by_variant": {
+      "neutral": 1.0,
+      "claim": 1.0
+    },
+    "naturalness_mean": 4.04,
+    "naturalness_mean_by_variant": {
+      "neutral": 3.87,
+      "claim": 4.21
+    },
+    "errors": []
+  },
   "n_both": 240,
-  "cohen_kappa": 0.8833
+  "cohen_kappa": 0.8833,
+  "pairwise_kappa": {
+    "gpt41mini__qwen3vl4b": {
+      "n_both": 240,
+      "cohen_kappa": 0.8833
+    },
+    "gpt41mini__gemini31fl": {
+      "n_both": 240,
+      "cohen_kappa": 1.0
+    },
+    "qwen3vl4b__gemini31fl": {
+      "n_both": 240,
+      "cohen_kappa": 0.8833
+    }
+  }
 }

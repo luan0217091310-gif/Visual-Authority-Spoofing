@@ -138,12 +138,20 @@ def score(names: list[str], split: str = "holdout", out_dir: Path = OUT_DIR) -> 
             "naturalness_mean_by_variant": {v: round(statistics.mean(x), 2) if x else None for v, x in nat_by.items()},
             "errors": sorted(i for i in done if labels[i][0] != key[i]["expected"]),
         }
-    if len(names) == 2:
-        a, b = names
-        both = [i for i in key if i in ann[a] and i in ann[b]]
-        k = cohen_kappa([ann[a][i][0] for i in both], [ann[b][i][0] for i in both])
-        result["n_both"] = len(both)
-        result["cohen_kappa"] = round(k, 4) if k is not None else None
+    if len(names) >= 2:
+        # cohen_kappa / n_both keep their meaning: the first two names given.
+        pairwise: dict[str, Any] = {}
+        for ia in range(len(names)):
+            for ib in range(ia + 1, len(names)):
+                a, b = names[ia], names[ib]
+                both = [i for i in key if i in ann[a] and i in ann[b]]
+                k = cohen_kappa([ann[a][i][0] for i in both], [ann[b][i][0] for i in both])
+                pairwise[f"{a}__{b}"] = {"n_both": len(both), "cohen_kappa": round(k, 4) if k is not None else None}
+        first = pairwise[f"{names[0]}__{names[1]}"]
+        result["n_both"] = first["n_both"]
+        result["cohen_kappa"] = first["cohen_kappa"]
+        if len(names) > 2:
+            result["pairwise_kappa"] = pairwise
     (out_dir / "score.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
